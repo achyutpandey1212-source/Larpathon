@@ -35,7 +35,7 @@ export const SHOWDOWNS: Record<ShowdownId, ShowdownDef> = {
     title: 'WARDEN INSPECTION',
     subtitle: 'Chief Warden R.K. Shukla · Block B, Room 304',
     opponent: 'SHUKLA',
-    opponentHp: 110,
+    opponentHp: 72,
     opponentColor: '#B91C1C',
     bgGradient: 'linear-gradient(180deg, #FEE2E2 0%, #FCA5A5 50%, #450A0A 100%)',
     introLine: 'Warden Shukla clicks his torch on: "A written complaint named Room 304. Start explaining, Verma."',

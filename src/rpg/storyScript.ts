@@ -32,6 +32,7 @@ export interface ChapterPreset {
   map: MapId;
   tx: number;
   ty: number;
+  dir?: 'up' | 'down' | 'left' | 'right';
   feeFund: number;
   attendance: number;
   priyaBond: number;
@@ -40,12 +41,12 @@ export interface ChapterPreset {
 }
 
 export const CHAPTER_PRESETS: ChapterPreset[] = [
-  { id: 'PRO', label: 'Prologue', questStep: 0, map: 'ROOM_304', tx: 9, ty: 5, feeFund: 100, attendance: 82, priyaBond: 20, chotuTrust: 40 },
-  { id: 'CH1', label: 'Ch 1 · Quad', questStep: 1, map: 'CAMPUS_QUAD', tx: 9, ty: 9, feeFund: 2600, attendance: 80, priyaBond: 25, chotuTrust: 45 },
-  { id: 'CH2', label: 'Ch 2 · Inspection', questStep: 5, map: 'ROOM_304', tx: 9, ty: 5, feeFund: 8500, attendance: 78, priyaBond: 42, chotuTrust: 65, flags: { fixedPriyaFree: true } },
-  { id: 'CH3', label: 'Ch 3 · 2:40 AM', questStep: 8, map: 'HOSTEL_CORRIDOR', tx: 10, ty: 5, feeFund: 16500, attendance: 68, priyaBond: 56, chotuTrust: 75, flags: { fixedPriyaFree: true, teamedWithPriya: true, kettleConfiscated: true, shuklaRespect: true } },
-  { id: 'CH4', label: 'Ch 4 · Confrontation', questStep: 12, map: 'ROOM_304', tx: 9, ty: 6, feeFund: 26000, attendance: 80, priyaBond: 62, chotuTrust: 60, flags: { fixedPriyaFree: true, teamedWithPriya: true, savedBunty: true, shuklaRespect: true, honestViva: true, cluesFound: ['bahadur', 'didi', 'ramesh'] } },
-  { id: 'CH5', label: 'Ch 5 · Finale', questStep: 17, map: 'ROOM_304', tx: 9, ty: 5, feeFund: 38000, attendance: 84, priyaBond: 86, chotuTrust: 90, flags: { fixedPriyaFree: true, teamedWithPriya: true, savedBunty: true, shuklaRespect: true, honestViva: true, forgaveChotu: true, toldPapaTruth: true, priyaCofounder: true, cluesFound: ['bahadur', 'didi', 'ramesh'] } },
+  { id: 'PRO', label: 'Prologue', questStep: 0, map: 'ROOM_304', tx: 9, ty: 5, dir: 'up', feeFund: 100, attendance: 82, priyaBond: 20, chotuTrust: 40 },
+  { id: 'CH1', label: 'Ch 1 · Quad', questStep: 1, map: 'CAMPUS_QUAD', tx: 8, ty: 8, dir: 'up', feeFund: 2600, attendance: 80, priyaBond: 25, chotuTrust: 45 },
+  { id: 'CH2', label: 'Ch 2 · Inspection', questStep: 5, map: 'ROOM_304', tx: 9, ty: 6, dir: 'down', feeFund: 8500, attendance: 78, priyaBond: 42, chotuTrust: 65, flags: { fixedPriyaFree: true } },
+  { id: 'CH3', label: 'Ch 3 · 2:40 AM', questStep: 8, map: 'HOSTEL_CORRIDOR', tx: 10, ty: 5, dir: 'up', feeFund: 16500, attendance: 68, priyaBond: 56, chotuTrust: 75, flags: { fixedPriyaFree: true, teamedWithPriya: true, kettleConfiscated: true, shuklaRespect: true } },
+  { id: 'CH4', label: 'Ch 4 · Confrontation', questStep: 12, map: 'ROOM_304', tx: 12, ty: 6, dir: 'right', feeFund: 26000, attendance: 80, priyaBond: 62, chotuTrust: 60, flags: { fixedPriyaFree: true, teamedWithPriya: true, savedBunty: true, shuklaRespect: true, honestViva: true, cluesFound: ['bahadur', 'didi', 'ramesh'] } },
+  { id: 'CH5', label: 'Ch 5 · Finale', questStep: 17, map: 'ROOM_304', tx: 9, ty: 6, dir: 'down', feeFund: 38000, attendance: 84, priyaBond: 86, chotuTrust: 90, flags: { fixedPriyaFree: true, teamedWithPriya: true, savedBunty: true, shuklaRespect: true, honestViva: true, forgaveChotu: true, toldPapaTruth: true, priyaCofounder: true, cluesFound: ['bahadur', 'didi', 'ramesh'] } },
 ];
 
 export const PROLOGUE_INTRO: DialogueSequence = {

@@ -49,7 +49,7 @@ export const MAPS: Record<MapId, MapDef> = {
         ty: 6,
         dir: 'left',
         label: 'Aman',
-        visible: (q, f) => q >= 2 && !(q >= 12 && !f.forgaveChotu),
+        visible: (q, f) => q >= 2 && !(q >= 13 && !f.forgaveChotu),
         questMarker: (q) => (q === 12 ? '!' : q === 4 ? '?' : null),
       },
       {

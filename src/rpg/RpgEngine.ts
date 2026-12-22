@@ -251,7 +251,7 @@ export class RpgEngine {
     this.mapId = preset.map;
     this.px = preset.tx * TILE_SIZE + TILE_SIZE / 2;
     this.py = preset.ty * TILE_SIZE + TILE_SIZE / 2;
-    this.dir = 'up';
+    this.dir = preset.dir ?? 'up';
     this.questStep = preset.questStep;
     this.feeFund = preset.feeFund;
     this.attendance = preset.attendance;
