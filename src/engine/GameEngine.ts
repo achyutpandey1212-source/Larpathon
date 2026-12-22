@@ -24,6 +24,7 @@ import {
   MAX_SPEED,
   MILESTONE_REVENUE,
   PAD_DRAIN_RATE,
+  PADS,
   PRIYA_SPOT,
   QUEUE_SLOTS,
   RAID_PATROL_SEC,
@@ -35,7 +36,6 @@ import {
   STATIONS,
   WORLD_H,
   WORLD_W,
-  PADS,
 } from './constants.ts';
 import { CashPool, FloatingTextPool, ParticlePool } from './pools.ts';
 import {
@@ -52,6 +52,8 @@ import {
   drawStation,
   drawTutorialPointer,
   drawWarden,
+  loadSpriteAssets,
+  type SpriteAssets,
 } from './sprites.ts';
 import type {
   ChotuState,
@@ -75,14 +77,24 @@ function clamp(v: number, min: number, max: number): number {
   return Math.max(min, Math.min(max, v));
 }
 
+const CHAPTER_TITLES: Record<1 | 2 | 3 | 4 | 5, string> = {
+  1: 'Ch 1 · The 2 AM Kettle',
+  2: 'Ch 2 · Lab-File Mafia',
+  3: 'Ch 3 · 75% Attendance Rule',
+  4: 'Ch 4 · Campus Empire',
+  5: 'Ch 5 · Shark Tank Finale',
+};
+
 export class GameEngine {
   private canvas: HTMLCanvasElement;
   private ctx: CanvasRenderingContext2D;
   private prefetcher: StoryPrefetcher;
   private onHud: (snap: HudSnapshot) => void;
 
+  private assets: SpriteAssets;
   private roomCache: HTMLCanvasElement | null = null;
   private cachedDpr = 0;
+  private roomBgBaked = false;
   private viewW = WORLD_W;
   private viewH = WORLD_H;
   private dpr = 1;
@@ -101,8 +113,9 @@ export class GameEngine {
   private paused = false;
   private cash = STARTING_CASH;
   private totalEarned = STARTING_CASH;
-  private act: 1 | 2 | 3 | 4 = 1;
+  private act: 1 | 2 | 3 | 4 | 5 = 1;
   private attendance = STARTING_ATTENDANCE;
+  private attendanceActive = false;
   private priyaBond = STARTING_PRIYA;
   private ordersServed = 0;
   private raidsDodged = 0;
@@ -111,6 +124,10 @@ export class GameEngine {
   private shakeMag = 0;
   private toastId = 0;
   private toast: { id: number; text: string; color: string; timer: number } | null = null;
+
+  // Progressive visibility flags (clean step-by-step onboarding!)
+  private studyVisible = false;
+  private hideVisible = false;
 
   // Story & perks
   private triggeredCrossroads = new Set<CrossroadId>();
@@ -138,11 +155,7 @@ export class GameEngine {
   private chainResetTimer = 0;
 
   // Stations & Helpers
-  private stations: Record<StationId, StationState> = {
-    kettle: { id: 'kettle', unlocked: true, paidToward: 0, craftProgress: 0, unlockBounce: 0 },
-    xerox: { id: 'xerox', unlocked: false, paidToward: 0, craftProgress: 0, unlockBounce: 0 },
-    coding: { id: 'coding', unlocked: false, paidToward: 0, craftProgress: 0, unlockBounce: 0 },
-  };
+  private stations: Record<StationId, StationState> = this.freshStations();
   private chotu: ChotuState = this.freshChotu();
   private raid: WardenRaidState = this.freshRaid();
 
@@ -168,7 +181,6 @@ export class GameEngine {
   };
   private pointerId: number | null = null;
 
-  // Bound handlers
   private handleKeyDown: (e: KeyboardEvent) => void;
   private handleKeyUp: (e: KeyboardEvent) => void;
   private handlePointerDown: (e: PointerEvent) => void;
@@ -182,6 +194,14 @@ export class GameEngine {
     this.ctx = ctx;
     this.prefetcher = prefetcher;
     this.onHud = onHud;
+
+    this.assets = loadSpriteAssets(() => {
+      if (this.assets.roomBg && !this.roomBgBaked) {
+        this.roomCache = buildRoomCache(this.dpr, this.assets.roomBg);
+        this.cachedDpr = this.dpr;
+        this.roomBgBaked = true;
+      }
+    });
 
     this.handleKeyDown = (e) => {
       const k = e.key.toLowerCase();
@@ -238,8 +258,18 @@ export class GameEngine {
     };
   }
 
+  private freshStations(): Record<StationId, StationState> {
+    return {
+      // ONLY Electric Kettle is visible in Chapter 1 Step 1 — zero clutter!
+      kettle: { id: 'kettle', visible: true, unlocked: true, paidToward: 0, craftProgress: 0, unlockBounce: 0, appearScale: 1 },
+      xerox: { id: 'xerox', visible: false, unlocked: false, paidToward: 0, craftProgress: 0, unlockBounce: 0, appearScale: 0 },
+      coding: { id: 'coding', visible: false, unlocked: false, paidToward: 0, craftProgress: 0, unlockBounce: 0, appearScale: 0 },
+    };
+  }
+
   private freshChotu(): ChotuState {
     return {
+      visible: false,
       hired: false,
       paidToward: 0,
       x: PADS.hireChotu.x,
@@ -257,7 +287,7 @@ export class GameEngine {
   private freshRaid(): WardenRaidState {
     return {
       phase: 'COOLDOWN',
-      timer: 20,
+      timer: 26,
       x: 40,
       y: CORRIDOR_Y,
       escaped: false,
@@ -314,16 +344,17 @@ export class GameEngine {
     this.offsetX = (width - WORLD_W * this.scale) / 2;
     this.offsetY = (height - WORLD_H * this.scale) / 2;
 
-    if (!this.roomCache || this.cachedDpr !== this.dpr) {
-      this.roomCache = buildRoomCache(this.dpr);
+    if (!this.roomCache || this.cachedDpr !== this.dpr || (this.assets.roomBg && !this.roomBgBaked)) {
+      this.roomCache = buildRoomCache(this.dpr, this.assets.roomBg);
       this.cachedDpr = this.dpr;
+      this.roomBgBaked = Boolean(this.assets.roomBg);
     }
   }
 
   startNewRun() {
     audio.unlock();
     audio.setScene('HUSTLE_GROOVE');
-    audio.speak('ROHAN', 'Room 304 open! Only hundred rupees in UPI, let’s build an empire!', 'high');
+    audio.speak('ROHAN', 'Room 304 open! Make Maggi at the kettle and serve hungry hostelers!', 'high');
 
     this.prefetcher.reset();
     this.cashPool.reset();
@@ -336,6 +367,7 @@ export class GameEngine {
     this.totalEarned = STARTING_CASH;
     this.act = 1;
     this.attendance = STARTING_ATTENDANCE;
+    this.attendanceActive = false;
     this.priyaBond = STARTING_PRIYA;
     this.ordersServed = 0;
     this.raidsDodged = 0;
@@ -343,6 +375,9 @@ export class GameEngine {
     this.climaxSecLeft = 0;
     this.shakeMag = 0;
     this.toast = null;
+
+    this.studyVisible = false;
+    this.hideVisible = false;
 
     this.triggeredCrossroads.clear();
     this.pendingCrossroad = null;
@@ -354,8 +389,8 @@ export class GameEngine {
     this.endingPrefetched = false;
     this.attWarnCooldown = 0;
 
-    this.px = 380;
-    this.py = 290;
+    this.px = 360;
+    this.py = 300;
     this.pvx = 0;
     this.pvy = 0;
     this.carry = [];
@@ -365,21 +400,16 @@ export class GameEngine {
     this.chainCount = 0;
     this.chainResetTimer = 0;
 
-    this.stations = {
-      kettle: { id: 'kettle', unlocked: true, paidToward: 0, craftProgress: 0, unlockBounce: 0 },
-      xerox: { id: 'xerox', unlocked: false, paidToward: 0, craftProgress: 0, unlockBounce: 0 },
-      coding: { id: 'coding', unlocked: false, paidToward: 0, craftProgress: 0, unlockBounce: 0 },
-    };
+    this.stations = this.freshStations();
     this.chotu = this.freshChotu();
     this.raid = this.freshRaid();
     this.customers = [];
-    this.customerSpawnTimer = 0.2;
+    this.customerSpawnTimer = 0.5;
     this.spawnCustomer();
 
     // Immediately fire 0ms background prefetch for Crossroad X1!
     this.prefetcher.prefetchCrossroad('X1', this.getMetrics(), this.choiceHistory);
-
-    this.pushToast('Act 1: The 2 AM Kettle Cartel!', '#F59E0B');
+    this.pushToast('Chapter 1: Stand by the Kettle to cook Maggi!', '#F59E0B');
     this.emitHud(true);
   }
 
@@ -420,7 +450,48 @@ export class GameEngine {
     if (this.act === 1) return MILESTONE_REVENUE.X1;
     if (this.act === 2) return MILESTONE_REVENUE.X2;
     if (this.act === 3) return MILESTONE_REVENUE.X3;
-    return MILESTONE_REVENUE.X3 + 1200;
+    if (this.act === 4) return MILESTONE_REVENUE.X4;
+    return MILESTONE_REVENUE.X4 + 1500;
+  }
+
+  private computeObjectiveText(): string {
+    if (this.raid.phase === 'WARNING') {
+      return `RAID! Run to Chai Nook (right side) · ${this.raid.timer.toFixed(1)}s!`;
+    }
+    if (this.phase === 'CLIMAX') {
+      return `Shark Tank Rush! Serve VIPs for ${Math.ceil(this.climaxSecLeft)}s!`;
+    }
+    if (this.act === 1) {
+      if (this.ordersServed < 3) {
+        return `Step 1: Cook Maggi at Kettle & Serve (${this.ordersServed}/3)`;
+      }
+      if (!this.stations.xerox.unlocked) {
+        return `Step 2: Stand on Xerox pad to unlock Lab-Files (₹${Math.max(0, Math.ceil(STATIONS.xerox.cost - this.stations.xerox.paidToward))})`;
+      }
+      return `Serve orders to reach ₹${MILESTONE_REVENUE.X1} → Story Choice 1!`;
+    }
+    if (this.act === 2) {
+      if (!this.chotu.hired) {
+        return `Hire Chotu (₹${Math.max(0, Math.ceil(PADS.hireChotu.cost - this.chotu.paidToward))}) so he helps serve automatically!`;
+      }
+      return `Scale Kettle & Xerox to ₹${MILESTONE_REVENUE.X2} · Watch for Shukla Ji!`;
+    }
+    if (this.act === 3) {
+      if (this.attendance < 76) {
+        return `URGENT: Attendance ${Math.round(this.attendance)}%! Step on Study Desk (left)!`;
+      }
+      if (!this.stations.coding.unlocked) {
+        return `Unlock MERN Coding Desk (₹${Math.max(0, Math.ceil(STATIONS.coding.cost - this.stations.coding.paidToward))})!`;
+      }
+      return `Keep ≥75% Att & reach ₹${MILESTONE_REVENUE.X3} → Choice 3!`;
+    }
+    if (this.act === 4) {
+      if (this.attendance < 76) {
+        return `URGENT: Attendance ${Math.round(this.attendance)}%! Hit Study Desk now!`;
+      }
+      return `Push empire to ₹${MILESTONE_REVENUE.X4} → Angel Investor Pitch!`;
+    }
+    return `Keep serving orders!`;
   }
 
   private getCarryCap(): number {
@@ -429,7 +500,7 @@ export class GameEngine {
 
   private pushToast(text: string, color = '#10B981') {
     this.toastId++;
-    this.toast = { id: this.toastId, text, color, timer: 3.1 };
+    this.toast = { id: this.toastId, text, color, timer: 3.4 };
     this.dirtyHud = true;
   }
 
@@ -441,17 +512,15 @@ export class GameEngine {
     const chosen = side === 'A' ? pending.card.choices[0] : pending.card.choices[1];
     const unchosen = side === 'A' ? pending.card.choices[1] : pending.card.choices[0];
 
-    // Apply immediate deltas
     if (chosen.cashDelta > 0) {
       this.cash += chosen.cashDelta;
       this.totalEarned += chosen.cashDelta;
     } else {
       this.cash = Math.max(0, this.cash + chosen.cashDelta);
     }
-    this.attendance = clamp(this.attendance + chosen.attendanceDelta, 40, 100);
+    this.attendance = clamp(this.attendance + chosen.attendanceDelta, 42, 100);
     this.priyaBond = clamp(this.priyaBond + chosen.priyaDelta, 0, 100);
 
-    // Apply live canvas-mutating perk!
     if (chosen.perkId !== 'NONE') {
       this.activePerks.add(chosen.perkId);
       if (chosen.perkId === 'WARDEN_CHAI_PASS') this.chaiShieldCharges += 1;
@@ -461,9 +530,9 @@ export class GameEngine {
         this.spawnCustomer(true);
       }
       if (chosen.perkId === 'PRIYA_COFOUNDER_2X') {
-        for (let i = 0; i < 10; i++) {
+        for (let i = 0; i < 12; i++) {
           this.particles.spawn({
-            x: PRIYA_SPOT.x + (Math.random() - 0.5) * 40,
+            x: PRIYA_SPOT.x + (Math.random() - 0.5) * 44,
             y: PRIYA_SPOT.y,
             vx: (Math.random() - 0.5) * 40,
             vy: -40 - Math.random() * 55,
@@ -491,33 +560,46 @@ export class GameEngine {
     this.pendingCrossroad = null;
     this.paused = false;
     this.lastTs = performance.now();
-    this.particles.burstConfetti(this.px, this.py, 24);
+    this.particles.burstConfetti(this.px, this.py, 26);
     this.pushToast(chosen.outcomeLine, '#10B981');
     audio.speak(pending.card.speaker, chosen.label, 'high');
 
-    // Advance Acts & trigger next background prefetch (0ms latency!)
+    // Step-by-step progressive unlocks at each chapter transition!
     if (pending.milestoneId === 'X1') {
       this.act = 2;
+      this.chotu.visible = true;
+      this.hideVisible = true;
       this.raid.phase = 'COOLDOWN';
-      this.raid.timer = 14;
+      this.raid.timer = 20;
+      this.particles.burstConfetti(PADS.hireChotu.x, PADS.hireChotu.y, 18);
       this.prefetcher.prefetchCrossroad('X2', this.getMetrics(), this.choiceHistory);
-      this.pushToast('Act 2: Lab-File Mafia · Watch for Shukla Ji!', '#06B6D4');
+      this.pushToast('Chapter 2: Hire Chotu & watch for Shukla Ji!', '#F59E0B');
     } else if (pending.milestoneId === 'X2') {
       this.act = 3;
+      this.studyVisible = true;
+      this.attendanceActive = true;
+      this.stations.coding.visible = true;
+      this.stations.coding.appearScale = 0.2;
+      this.particles.burstConfetti(STATIONS.coding.x, STATIONS.coding.y, 18);
       this.prefetcher.prefetchCrossroad('X3', this.getMetrics(), this.choiceHistory);
-      this.pushToast('Act 3: Freelance Factory · Guard 75% Att!', '#8B5CF6');
+      audio.speak('CHATURVEDI', 'Attendance rule is live! Stay above 75 percent!', 'high');
+      this.pushToast('Chapter 3: Study Desk & MERN Desk unlocked!', '#3B82F6');
     } else if (pending.milestoneId === 'X3') {
       this.act = 4;
+      this.prefetcher.prefetchCrossroad('X4', this.getMetrics(), this.choiceHistory);
+      this.pushToast('Chapter 4: Scale Campus Empire to ₹5,000!', '#8B5CF6');
+    } else if (pending.milestoneId === 'X4') {
+      this.act = 5;
       this.phase = 'CLIMAX';
       this.climaxSecLeft = CLIMAX_DURATION_SEC;
       this.raid.phase = 'COOLDOWN';
-      this.raid.timer = 14;
+      this.raid.timer = 22;
       this.raid.climaxRaidFired = false;
       audio.setScene('CLIMAX_RUSH');
-      audio.speak('INVESTOR', '30 seconds! Shark Tank Campus Rush starts now!', 'high');
+      audio.speak('INVESTOR', '45 seconds! Shark Tank Campus Finale starts now!', 'high');
       this.spawnCustomer(true);
       this.spawnCustomer(true);
-      this.pushToast('ACT 4: 30s SHARK TANK CAMPUS RUSH!', '#F59E0B');
+      this.pushToast('CHAPTER 5: 45s SHARK TANK FINALE!', '#F59E0B');
       if (!this.endingPrefetched) {
         this.endingPrefetched = true;
         this.prefetcher.prefetchEnding(this.evaluateEndingId(), this.getMetrics(), this.choiceHistory);
@@ -529,8 +611,8 @@ export class GameEngine {
 
   private evaluateEndingId(): EndingId {
     if (this.attendance < 75) return 'DETAINED_BY_SHUKLA';
-    if (this.totalEarned >= 2500 && this.priyaBond >= 70) return 'POWER_COUPLE_UNICORN';
-    if (this.totalEarned >= 2400) return 'SOLO_HOSTEL_KINGPIN';
+    if (this.totalEarned >= 4500 && this.priyaBond >= 70) return 'POWER_COUPLE_UNICORN';
+    if (this.totalEarned >= 4200) return 'SOLO_HOSTEL_KINGPIN';
     return 'SHARMA_JI_TOPPER';
   }
 
@@ -568,15 +650,15 @@ export class GameEngine {
   private update(dt: number) {
     this.time += dt;
 
-    // Gentle ambient kettle steam on ALL screens (including Title!)
+    // Gentle ambient kettle steam
     this.steamTimer += dt;
-    if (this.steamTimer > 0.14) {
+    if (this.steamTimer > 0.16) {
       this.steamTimer = 0;
       this.particles.spawn({
-        x: STATIONS.kettle.x - 20 + (Math.random() - 0.5) * 14,
-        y: STATIONS.kettle.y - 16,
+        x: STATIONS.kettle.x - 22 + (Math.random() - 0.5) * 14,
+        y: STATIONS.kettle.y - 20,
         vx: (Math.random() - 0.5) * 12,
-        vy: -26 - Math.random() * 18,
+        vy: -28 - Math.random() * 18,
         size: 5 + Math.random() * 4,
         color: '#FFFFFF',
         alpha: 0.72,
@@ -586,7 +668,7 @@ export class GameEngine {
       if (this.activePerks.has('PRIYA_COFOUNDER_2X') && Math.random() < 0.35) {
         this.particles.spawn({
           x: PRIYA_SPOT.x + (Math.random() - 0.5) * 26,
-          y: PRIYA_SPOT.y - 16,
+          y: PRIYA_SPOT.y - 18,
           vx: (Math.random() - 0.5) * 14,
           vy: -30,
           size: 4.5,
@@ -608,24 +690,20 @@ export class GameEngine {
       }
     }
 
-    // Bounce reset on station unlocks
     for (const id of ['kettle', 'xerox', 'coding'] as StationId[]) {
-      if (this.stations[id].unlockBounce > 0) {
-        this.stations[id].unlockBounce = Math.max(0, this.stations[id].unlockBounce - dt * 3.5);
-      }
+      const st = this.stations[id];
+      if (st.unlockBounce > 0) st.unlockBounce = Math.max(0, st.unlockBounce - dt * 3.5);
+      if (st.visible && st.appearScale < 1) st.appearScale = Math.min(1, st.appearScale + dt * 3.8);
     }
 
     if (this.phase === 'TITLE' || this.phase === 'ENDING' || this.paused) {
-      // Gently wander Rohan idle on Title screen for alive backdrop
       if (this.phase === 'TITLE') {
         this.px = 390 + Math.sin(this.time * 0.7) * 55;
-        this.py = 296 + Math.cos(this.time * 1.1) * 18;
+        this.py = 300 + Math.cos(this.time * 1.1) * 18;
         this.pWalkPhase += dt * 3.2;
       }
       this.hudAccum += dt;
-      if (this.dirtyHud && this.hudAccum >= 0.083) {
-        this.emitHud();
-      }
+      if (this.dirtyHud && this.hudAccum >= 0.083) this.emitHud();
       return;
     }
 
@@ -648,9 +726,7 @@ export class GameEngine {
     }
 
     this.hudAccum += dt;
-    if (this.dirtyHud && this.hudAccum >= 0.083) {
-      this.emitHud();
-    }
+    if (this.dirtyHud && this.hudAccum >= 0.083) this.emitHud();
   }
 
   private updatePlayer(dt: number) {
@@ -698,7 +774,7 @@ export class GameEngine {
       if (Math.random() < dt * 10) {
         this.particles.spawn({
           x: this.px + (Math.random() - 0.5) * 10,
-          y: this.py + 14,
+          y: this.py + 16,
           vx: -this.pvx * 0.08,
           vy: -8,
           size: 3.5,
@@ -710,10 +786,9 @@ export class GameEngine {
       }
     }
 
-    // Spring-delayed carry stack wobble physics
-    const lead = clamp(-this.pvx * 0.032, -9, 9);
+    const lead = clamp(-this.pvx * 0.03, -8, 8);
     for (let i = 0; i < this.stackOffsets.length; i++) {
-      const target = i === 0 ? lead : this.stackOffsets[i - 1] * 1.06;
+      const target = i === 0 ? lead : this.stackOffsets[i - 1] * 1.05;
       this.stackOffsets[i] += (target - this.stackOffsets[i]) * Math.min(1, dt * 16);
     }
 
@@ -725,11 +800,11 @@ export class GameEngine {
   }
 
   private updateStationsAndPads(dt: number) {
-    // 1. Revenue stations (Kettle, Xerox, Coding)
     for (const id of ['kettle', 'xerox', 'coding'] as StationId[]) {
       const st = this.stations[id];
+      if (!st.visible) continue;
       const cfg = STATIONS[id];
-      const near = dist(this.px, this.py, cfg.padX, cfg.padY) <= cfg.padR + 14;
+      const near = dist(this.px, this.py, cfg.padX, cfg.padY) <= cfg.padR + 18;
 
       if (!st.unlocked) {
         if (near && this.cash > 0) {
@@ -740,7 +815,7 @@ export class GameEngine {
             st.paidToward += pay;
             this.dirtyHud = true;
             audio.sfx?.coinDrain();
-            if (Math.random() < 0.45) {
+            if (Math.random() < 0.4) {
               this.particles.spawn({
                 x: this.px,
                 y: this.py - 8,
@@ -760,14 +835,13 @@ export class GameEngine {
             audio.sfx?.unlock();
             this.particles.burstConfetti(cfg.x, cfg.y, 32);
             this.floats.spawn(cfg.x, cfg.y - 36, `${cfg.shortLabel.toUpperCase()} UNLOCKED!`, '#10B981', 1.25);
-            this.pushToast(`${cfg.label} unlocked! Higher margins!`, '#06B6D4');
+            this.pushToast(`${cfg.label} ready! Big margins incoming!`, '#06B6D4');
             this.emitHud(true);
           }
         }
         continue;
       }
 
-      // Crafting when unlocked & capacity available
       if (near && this.carry.length < this.getCarryCap()) {
         st.craftProgress += dt / cfg.craftSec;
         if (st.craftProgress >= 1) {
@@ -777,7 +851,7 @@ export class GameEngine {
           this.dirtyHud = true;
           this.particles.spawn({
             x: this.px,
-            y: this.py - 28,
+            y: this.py - 32,
             vx: 0,
             vy: -30,
             size: 6,
@@ -786,13 +860,13 @@ export class GameEngine {
           });
         }
       } else {
-        st.craftProgress = Math.max(0, st.craftProgress - dt * 1.4);
+        st.craftProgress = Math.max(0, st.craftProgress - dt * 1.1);
       }
     }
 
-    // 2. Hire Chotu Pad
-    if (!this.chotu.hired) {
-      const nearChotu = dist(this.px, this.py, PADS.hireChotu.x, PADS.hireChotu.y) <= PADS.hireChotu.r + 14;
+    // Hire Chotu Pad (visible from Chapter 2 onward)
+    if (this.chotu.visible && !this.chotu.hired) {
+      const nearChotu = dist(this.px, this.py, PADS.hireChotu.x, PADS.hireChotu.y) <= PADS.hireChotu.r + 18;
       if (nearChotu && this.cash > 0) {
         const rem = PADS.hireChotu.cost - this.chotu.paidToward;
         const pay = Math.min(PAD_DRAIN_RATE * dt, rem, this.cash);
@@ -809,34 +883,36 @@ export class GameEngine {
           audio.sfx?.unlock();
           audio.speak('CHOTU', 'Bhaiya main aa gaya! Maggi ready karta hoon!', 'high');
           this.particles.burstConfetti(PADS.hireChotu.x, PADS.hireChotu.y, 34);
-          this.floats.spawn(PADS.hireChotu.x, PADS.hireChotu.y - 34, 'CHOTU HIRED! 🤖', '#F59E0B', 1.3);
-          this.pushToast('Chotu now auto-serves & grabs cash!', '#F59E0B');
+          this.floats.spawn(PADS.hireChotu.x, PADS.hireChotu.y - 34, 'CHOTU HIRED!', '#F59E0B', 1.3);
+          this.pushToast('Chotu now auto-serves & vacuums cash!', '#F59E0B');
           this.emitHud(true);
         }
       }
     }
 
-    // 3. Biometric Study Pad (+12% Attendance)
-    const nearStudy = dist(this.px, this.py, PADS.study.x, PADS.study.y) <= PADS.study.r + 14;
-    if (nearStudy && this.attendance < 100) {
-      this.studyProgress += dt / PADS.study.holdSec;
-      if (this.studyProgress >= 1) {
-        this.studyProgress = 0;
-        this.attendance = Math.min(100, this.attendance + PADS.study.gain);
-        audio.sfx?.attendanceUp();
-        this.floats.spawn(PADS.study.x, PADS.study.y - 26, `+${PADS.study.gain}% ATT!`, '#3B82F6', 1.15);
-        this.dirtyHud = true;
+    // Biometric Study Pad (visible from Chapter 3 onward)
+    if (this.studyVisible) {
+      const nearStudy = dist(this.px, this.py, PADS.study.x, PADS.study.y) <= PADS.study.r + 18;
+      if (nearStudy && this.attendance < 100) {
+        this.studyProgress += dt / PADS.study.holdSec;
+        if (this.studyProgress >= 1) {
+          this.studyProgress = 0;
+          this.attendance = Math.min(100, this.attendance + PADS.study.gain);
+          audio.sfx?.attendanceUp();
+          this.floats.spawn(PADS.study.x, PADS.study.y - 28, `+${PADS.study.gain}% ATT!`, '#3B82F6', 1.15);
+          this.dirtyHud = true;
+        }
+      } else {
+        this.studyProgress = Math.max(0, this.studyProgress - dt * 1.2);
       }
-    } else {
-      this.studyProgress = Math.max(0, this.studyProgress - dt * 1.5);
     }
 
-    // 4. Serving Counter (Auto-serve matching waiting customers)
-    const nearCounter = dist(this.px, this.py, PADS.counter.padX, PADS.counter.padY) <= PADS.counter.padR + 18;
+    // Serving Counter
+    const nearCounter = dist(this.px, this.py, PADS.counter.padX, PADS.counter.padY) <= PADS.counter.padR + 22;
     if (nearCounter && this.carry.length > 0 && this.serveCooldown <= 0) {
       const served = this.tryServeFromStack(this.carry);
       if (served) {
-        this.serveCooldown = 0.14;
+        this.serveCooldown = 0.22;
         this.dirtyHud = true;
       }
     }
@@ -855,7 +931,6 @@ export class GameEngine {
       this.ordersServed++;
       this.dirtyHud = true;
 
-      // Compute payout with active perks!
       const base =
         cust.want === 'maggi'
           ? STATIONS.kettle.price
@@ -869,7 +944,7 @@ export class GameEngine {
       if (this.activePerks.has('SURGE_PRICING')) mult *= 1.4;
 
       const totalVal = Math.round(base * mult);
-      const bundleCount = Math.min(6, Math.max(2, Math.round(totalVal / 55)));
+      const bundleCount = Math.min(6, Math.max(2, Math.round(totalVal / 65)));
       const perBundle = Math.max(10, Math.round(totalVal / bundleCount));
 
       for (let b = 0; b < bundleCount; b++) {
@@ -884,7 +959,7 @@ export class GameEngine {
       audio.speak('UPI', `Rupees ${totalVal} received!`, 'ambient');
 
       const label = cust.isVip ? `VIP +₹${totalVal}!` : this.activePerks.has('SURGE_PRICING') ? `SURGE +₹${totalVal}!` : `+₹${totalVal}`;
-      this.floats.spawn(cust.x, cust.y - 42, label, cust.isVip ? '#F59E0B' : '#10B981', cust.isVip ? 1.3 : 1.1);
+      this.floats.spawn(cust.x, cust.y - 46, label, cust.isVip ? '#F59E0B' : '#10B981', cust.isVip ? 1.3 : 1.1);
       return true;
     }
     return false;
@@ -904,11 +979,11 @@ export class GameEngine {
       ch.x += (dx / d) * Math.min(d, spd * dt);
       ch.y += (dy / d) * Math.min(d, spd * dt);
       ch.facingX = Math.sign(dx) || 1;
-      ch.walkPhase += dt * (turbo ? 15 : 10);
-      if (turbo && Math.random() < dt * 16) {
+      ch.walkPhase += dt * (turbo ? 14 : 9);
+      if (turbo && Math.random() < dt * 14) {
         this.particles.spawn({
           x: ch.x,
-          y: ch.y + 12,
+          y: ch.y + 14,
           vx: 0,
           vy: -10,
           size: 3.5,
@@ -922,9 +997,10 @@ export class GameEngine {
 
     const pickNeededStation = (): StationId => {
       const waiting = this.customers.filter((c) => !c.served && !c.leaving);
-      const priority = waiting.find((c) => c.want === 'code' && this.stations.coding.unlocked)
-        ?? waiting.find((c) => c.want === 'labfile' && this.stations.xerox.unlocked)
-        ?? waiting.find((c) => c.want === 'maggi');
+      const priority =
+        waiting.find((c) => c.want === 'code' && this.stations.coding.unlocked) ??
+        waiting.find((c) => c.want === 'labfile' && this.stations.xerox.unlocked) ??
+        waiting.find((c) => c.want === 'maggi');
       if (priority) {
         if (priority.want === 'code') return 'coding';
         if (priority.want === 'labfile') return 'xerox';
@@ -948,11 +1024,8 @@ export class GameEngine {
       }
     } else if (ch.mode === 'TO_CASH') {
       const target = this.cashPool.items.find((b) => b.active && b.z <= 2);
-      if (!target) {
-        ch.mode = 'IDLE';
-      } else if (moveTo(target.x, target.y)) {
-        ch.mode = 'IDLE';
-      }
+      if (!target) ch.mode = 'IDLE';
+      else if (moveTo(target.x, target.y)) ch.mode = 'IDLE';
     } else if (ch.mode === 'TO_STATION') {
       const st = STATIONS[ch.targetStation];
       if (!this.stations[ch.targetStation].unlocked) ch.targetStation = 'kettle';
@@ -962,17 +1035,15 @@ export class GameEngine {
       }
     } else if (ch.mode === 'CRAFT') {
       const st = STATIONS[ch.targetStation];
-      ch.craftTimer += dt / (st.craftSec * (turbo ? 0.72 : 1.05));
+      ch.craftTimer += dt / (st.craftSec * (turbo ? 0.8 : 1.15));
       if (ch.craftTimer >= 1) {
         ch.craftTimer = 0;
         ch.carry.push(st.item);
         const needed = this.customers.some((c) => !c.served && !c.leaving && c.want === st.item);
-        if (ch.carry.length >= CHOTU_CAPACITY || needed) {
-          ch.mode = 'TO_COUNTER';
-        }
+        if (ch.carry.length >= CHOTU_CAPACITY || needed) ch.mode = 'TO_COUNTER';
       }
     } else if (ch.mode === 'TO_COUNTER') {
-      if (moveTo(PADS.counter.padX - 24, PADS.counter.padY)) {
+      if (moveTo(PADS.counter.padX - 28, PADS.counter.padY)) {
         this.tryServeFromStack(ch.carry);
         ch.mode = 'IDLE';
       }
@@ -1007,7 +1078,7 @@ export class GameEngine {
       (this.activePerks.has('GOLDEN_VIP_RUSH') && Math.random() < 0.35);
 
     const slot = QUEUE_SLOTS[slotIndex];
-    const maxPat = this.phase === 'CLIMAX' ? 22 : 28;
+    const maxPat = this.phase === 'CLIMAX' ? 28 : 36;
     this.customers.push({
       id: this.nextCustomerId++,
       slotIndex,
@@ -1029,7 +1100,7 @@ export class GameEngine {
 
   private updateCustomers(dt: number) {
     this.customerSpawnTimer -= dt;
-    const spawnGap = this.phase === 'CLIMAX' ? 1.45 : this.act === 1 ? 3.2 : 2.3;
+    const spawnGap = this.phase === 'CLIMAX' ? 1.8 : this.act === 1 ? 3.8 : 2.9;
     if (this.customerSpawnTimer <= 0) {
       this.spawnCustomer();
       this.customerSpawnTimer = spawnGap;
@@ -1041,9 +1112,7 @@ export class GameEngine {
 
       if (c.leaving) {
         c.x += 220 * dt;
-        if (c.x > WORLD_W + 60) {
-          this.customers.splice(i, 1);
-        }
+        if (c.x > WORLD_W + 60) this.customers.splice(i, 1);
         continue;
       }
 
@@ -1057,7 +1126,7 @@ export class GameEngine {
         c.patience -= dt / c.maxPatience;
         if (c.patience <= 0) {
           c.leaving = true;
-          this.floats.spawn(c.x, c.y - 30, 'LEFT ANGRY!', '#EF4444', 0.95);
+          this.floats.spawn(c.x, c.y - 34, 'LEFT ANGRY!', '#EF4444', 0.95);
         }
       }
     }
@@ -1091,7 +1160,6 @@ export class GameEngine {
           b.y = clamp(b.y, ROOM_BOUNDS.minY + 10, ROOM_BOUNDS.maxY - 6);
         }
 
-        // Magnet trigger check
         if (b.age > 0.25) {
           if (dist(this.px, this.py, b.x, b.y) <= MAGNET_RADIUS_PLAYER) {
             b.magnetTo = 'player';
@@ -1133,29 +1201,29 @@ export class GameEngine {
   }
 
   private updateAttendance(dt: number) {
-    if (this.act < 2) return;
+    if (!this.attendanceActive) return;
     if (this.attendanceShieldSec > 0) {
       this.attendanceShieldSec = Math.max(0, this.attendanceShieldSec - dt);
     }
 
-    let decayRate = this.phase === 'CLIMAX' ? 0.95 : this.act === 2 ? 0.42 : 0.65;
-    if (this.activePerks.has('SURGE_PRICING')) decayRate *= 1.3;
+    let decayRate = this.phase === 'CLIMAX' ? 0.62 : this.act === 3 ? 0.34 : 0.45;
+    if (this.activePerks.has('SURGE_PRICING')) decayRate *= 1.25;
     if (this.attendanceShieldSec > 0) decayRate *= 0.45;
 
-    this.attendance = Math.max(40, this.attendance - decayRate * dt);
+    this.attendance = Math.max(42, this.attendance - decayRate * dt);
     this.attWarnCooldown = Math.max(0, this.attWarnCooldown - dt);
 
     if (this.attendance < 75 && this.attWarnCooldown <= 0) {
-      this.attWarnCooldown = 7.5;
+      this.attWarnCooldown = 9;
       audio.sfx?.attendanceWarn();
-      audio.speak('CHATURVEDI', 'Attendance below 75 percent! Study desk now!', 'high');
+      audio.speak('CHATURVEDI', 'Attendance below 75 percent! Study desk on the left!', 'high');
       this.pushToast('Prof. Chaturvedi: Below 75%! Hit Study Desk!', '#EF4444');
     }
     this.dirtyHud = true;
   }
 
   private updateWardenRaid(dt: number) {
-    if (this.act < 2) return;
+    if (!this.hideVisible) return;
     const r = this.raid;
 
     if (r.phase === 'COOLDOWN') {
@@ -1172,22 +1240,22 @@ export class GameEngine {
         if (this.phase === 'CLIMAX') r.climaxRaidFired = true;
         audio.setScene('RAID_TENSION');
         audio.sfx?.raidSiren();
-        audio.speak('SHUKLA', 'Ae ladke! Hostel room check! Kettle chhupao!', 'high');
+        audio.speak('SHUKLA', 'Ae ladke! Hostel room check! Run to the Chai Nook!', 'high');
         this.dirtyHud = true;
       }
     } else if (r.phase === 'WARNING') {
       r.timer -= dt;
-      const onHidePad = dist(this.px, this.py, PADS.hideChai.x, PADS.hideChai.y) <= PADS.hideChai.r + 18;
+      const onHidePad = dist(this.px, this.py, PADS.hideChai.x, PADS.hideChai.y) <= PADS.hideChai.r + 22;
       if (onHidePad && !r.escaped) {
         r.escaped = true;
         r.smiling = true;
         this.raidsDodged++;
-        this.cash += 50;
-        this.totalEarned += 50;
+        this.cash += 60;
+        this.totalEarned += 60;
         audio.sfx?.bribeEscape();
         audio.speak('SHUKLA', 'Wah beta! Badhiya adrak chai!', 'high');
-        this.floats.spawn(PADS.hideChai.x, PADS.hideChai.y - 36, 'CHAI BRIBE +₹50!', '#10B981', 1.25);
-        this.pushToast('Shukla Ji loved your Adrak Chai! +₹50 tip!', '#10B981');
+        this.floats.spawn(PADS.hideChai.x, PADS.hideChai.y - 36, 'CHAI BRIBE +₹60!', '#10B981', 1.25);
+        this.pushToast('Shukla Ji loved your Adrak Chai! +₹60 tip!', '#10B981');
       }
 
       if (r.timer <= 0) {
@@ -1196,8 +1264,8 @@ export class GameEngine {
           r.escaped = true;
           r.smiling = true;
           this.raidsDodged++;
-          this.cash += 50;
-          this.totalEarned += 50;
+          this.cash += 60;
+          this.totalEarned += 60;
           audio.sfx?.bribeEscape();
           this.floats.spawn(this.px, this.py - 36, 'CHAI SHIELD USED!', '#0F766E', 1.2);
           this.pushToast('Adrak Chai Pass auto-defused the raid!', '#0F766E');
@@ -1211,10 +1279,9 @@ export class GameEngine {
       const prog = 1 - r.timer / RAID_PATROL_SEC;
       r.x = 60 + prog * 840;
 
-      // Apply raid fine once mid-patrol if player wasn't safe
       if (!r.escaped && prog > 0.45) {
         r.escaped = true;
-        const fine = Math.min(this.cash, 250);
+        const fine = Math.min(this.cash, 220);
         this.cash = Math.max(0, this.cash - fine);
         this.shakeMag = 10;
         audio.sfx?.raidFine();
@@ -1230,7 +1297,7 @@ export class GameEngine {
 
       if (r.timer <= 0) {
         r.phase = 'COOLDOWN';
-        r.timer = this.phase === 'CLIMAX' ? 99 : 24 + Math.random() * 6;
+        r.timer = this.phase === 'CLIMAX' ? 99 : 28 + Math.random() * 8;
         audio.setScene(this.phase === 'CLIMAX' ? 'CLIMAX_RUSH' : 'HUSTLE_GROOVE');
         this.dirtyHud = true;
       }
@@ -1238,6 +1305,17 @@ export class GameEngine {
   }
 
   private checkMilestones() {
+    // Progressive Step 2 reveal in Chapter 1: Xerox appears ONLY after 3 serves or ₹240!
+    if (!this.stations.xerox.visible && (this.ordersServed >= 3 || this.totalEarned >= MILESTONE_REVENUE.XEROX_REVEAL)) {
+      this.stations.xerox.visible = true;
+      this.stations.xerox.appearScale = 0.2;
+      audio.sfx?.unlock();
+      this.particles.burstConfetti(STATIONS.xerox.x, STATIONS.xerox.y, 20);
+      this.floats.spawn(STATIONS.xerox.x, STATIONS.xerox.y - 40, 'NEW: XEROX PRINTER!', '#06B6D4', 1.2);
+      this.pushToast('Step 2 Unlocked: Stand on Xerox pad to buy it!', '#06B6D4');
+      this.emitHud(true);
+    }
+
     if (this.pendingCrossroad || this.phase === 'CLIMAX' || this.phase === 'ENDING') return;
 
     const trigger = (id: CrossroadId) => {
@@ -1245,7 +1323,12 @@ export class GameEngine {
       this.triggeredCrossroads.add(id);
       const result = this.prefetcher.consumeCrossroad(id);
       if (result.source === 'gemini') this.aiLiveCount++;
-      this.pendingCrossroad = { milestoneId: id, card: result.card, source: result.source };
+      this.pendingCrossroad = {
+        milestoneId: id,
+        card: result.card,
+        source: result.source,
+        modelUsed: result.modelUsed,
+      };
       this.paused = true;
       audio.sfx?.choiceOpen();
       audio.speak(result.card.speaker, result.card.title, 'high');
@@ -1258,6 +1341,8 @@ export class GameEngine {
       trigger('X2');
     } else if (this.totalEarned >= MILESTONE_REVENUE.X3 && !this.triggeredCrossroads.has('X3')) {
       trigger('X3');
+    } else if (this.totalEarned >= MILESTONE_REVENUE.X4 && !this.triggeredCrossroads.has('X4')) {
+      trigger('X4');
     }
   }
 
@@ -1293,78 +1378,85 @@ export class GameEngine {
     ctx.save();
     ctx.scale(this.dpr, this.dpr);
 
-    // Letterbox warm dark wood backdrop
     ctx.fillStyle = '#261A12';
     ctx.fillRect(0, 0, this.viewW, this.viewH);
 
-    // Apply aspect-fit + micro screen shake
     const sx = this.shakeMag > 0.2 ? (Math.random() - 0.5) * this.shakeMag * 2 : 0;
     const sy = this.shakeMag > 0.2 ? (Math.random() - 0.5) * this.shakeMag * 2 : 0;
     ctx.translate(this.offsetX + sx, this.offsetY + sy);
     ctx.scale(this.scale, this.scale);
 
-    // 1. Pre-baked static Room 304 floor (1 single GPU blit!)
-    if (this.roomCache) {
-      ctx.drawImage(this.roomCache, 0, 0, WORLD_W, WORLD_H);
-    }
+    // 1. Pre-baked illustrated Room 304 backdrop
+    if (this.roomCache) ctx.drawImage(this.roomCache, 0, 0, WORLD_W, WORLD_H);
 
-    // 2. Special Pads & Serving Counter
+    // 2. Step-by-step visible special pads & Serving Counter
     const raidActive = this.raid.phase === 'WARNING';
     drawSpecialPadsAndCounter(
       ctx,
+      this.studyVisible,
       this.studyProgress,
+      this.chotu.visible,
       this.chotu.hired,
       this.chotu.paidToward,
+      this.hideVisible,
       raidActive,
       this.time,
       this.attendance,
       this.chaiShieldCharges
     );
 
-    // 3. Stations (Kettle, Xerox, Coding)
+    // 3. Step-by-step visible stations
     for (const id of ['kettle', 'xerox', 'coding'] as StationId[]) {
       const cfg = STATIONS[id];
-      const near = dist(this.px, this.py, cfg.padX, cfg.padY) <= cfg.padR + 14;
+      const near = dist(this.px, this.py, cfg.padX, cfg.padY) <= cfg.padR + 18;
       drawStation(ctx, this.stations[id], this.time, near);
     }
 
-    // 4. Priya Co-Founder Cameo
-    drawPriyaCameo(ctx, PRIYA_SPOT.x, PRIYA_SPOT.y, this.priyaBond, this.activePerks.has('PRIYA_COFOUNDER_2X'), this.time);
+    // 4. Priya Co-Founder cameo
+    drawPriyaCameo(ctx, this.assets, PRIYA_SPOT.x, PRIYA_SPOT.y, this.priyaBond, this.activePerks.has('PRIYA_COFOUNDER_2X'), this.time);
 
-    // 5. Cash Bundles on floor
+    // 5. Cash bundles on floor
     for (let i = 0; i < this.cashPool.items.length; i++) {
       if (this.cashPool.items[i].active) drawCashBundle(ctx, this.cashPool.items[i], this.time);
     }
 
     // 6. Chotu Helper + Rohan Player
-    drawChotu(ctx, this.chotu, this.activePerks.has('CHOTU_TURBO'), this.time);
-    const hiding = raidActive && dist(this.px, this.py, PADS.hideChai.x, PADS.hideChai.y) <= PADS.hideChai.r + 18;
+    drawChotu(ctx, this.assets, this.chotu, this.activePerks.has('CHOTU_TURBO'), this.time);
+    const hiding = raidActive && dist(this.px, this.py, PADS.hideChai.x, PADS.hideChai.y) <= PADS.hideChai.r + 22;
     const speedNorm = Math.min(1, Math.hypot(this.pvx, this.pvy) / MAX_SPEED);
-    drawPlayer(ctx, this.px, this.py, this.pWalkPhase, speedNorm, this.pFacingX, hiding, this.activePerks.has('PRIYA_COFOUNDER_2X'));
+    drawPlayer(ctx, this.assets, this.px, this.py, this.pWalkPhase, speedNorm, this.pFacingX, hiding, this.activePerks.has('PRIYA_COFOUNDER_2X'));
     drawCarryStack(ctx, this.carry, this.px, this.py, this.stackOffsets, this.pWalkPhase);
 
     // 7. Corridor Customers & Warden Shukla Ji
-    for (const c of this.customers) drawCustomer(ctx, c, this.time);
-    drawWarden(ctx, this.raid, this.time);
+    for (const c of this.customers) drawCustomer(ctx, this.assets, c, this.time);
+    drawWarden(ctx, this.assets, this.raid, this.time);
 
-    // 8. Instant zero-text tutorial pointer for first 2 actions!
-    if (this.phase === 'PLAYING' && this.ordersServed < 1) {
-      if (this.carry.length === 0) {
-        drawTutorialPointer(ctx, STATIONS.kettle.padX, STATIONS.kettle.padY, 'GRAB MAGGI', this.time);
-      } else {
-        drawTutorialPointer(ctx, PADS.counter.padX, PADS.counter.padY, 'SERVE ORDER', this.time);
+    // 8. Clear single-focus bouncing pointer!
+    if (this.phase === 'PLAYING' || this.phase === 'CLIMAX') {
+      if (raidActive && !this.raid.escaped) {
+        drawTutorialPointer(ctx, PADS.hideChai.x, PADS.hideChai.y, 'HIDE / CHAI BRIBE!', this.time);
+      } else if (this.ordersServed < 2) {
+        if (this.carry.length === 0) {
+          drawTutorialPointer(ctx, STATIONS.kettle.padX, STATIONS.kettle.padY, '1. COOK MAGGI', this.time);
+        } else {
+          drawTutorialPointer(ctx, PADS.counter.padX, PADS.counter.padY, '2. SERVE ORDER', this.time);
+        }
+      } else if (this.stations.xerox.visible && !this.stations.xerox.unlocked && this.cash >= 160) {
+        drawTutorialPointer(ctx, STATIONS.xerox.padX, STATIONS.xerox.padY, 'UNLOCK XEROX', this.time);
+      } else if (this.chotu.visible && !this.chotu.hired && this.cash >= PADS.hireChotu.cost) {
+        drawTutorialPointer(ctx, PADS.hireChotu.x, PADS.hireChotu.y, 'HIRE CHOTU', this.time);
+      } else if (this.studyVisible && this.attendance < 76) {
+        drawTutorialPointer(ctx, PADS.study.x, PADS.study.y, 'BOOST ATTENDANCE!', this.time);
       }
-    } else if (raidActive && !this.raid.escaped) {
-      drawTutorialPointer(ctx, PADS.hideChai.x, PADS.hideChai.y, 'CHAI BRIBE!', this.time);
     }
 
-    // 9. VFX Particles & Floating Texts
+    // 9. VFX & Floating Texts
     drawParticles(ctx, this.particles.items);
     drawFloatingTexts(ctx, this.floats.items);
 
     ctx.restore();
 
-    // 10. Floating Virtual Joystick overlay (screen-space)
+    // 10. Floating Virtual Joystick
     if (this.joy.active) {
       ctx.save();
       ctx.scale(this.dpr, this.dpr);
@@ -1397,8 +1489,11 @@ export class GameEngine {
       cash: Math.round(this.cash),
       totalEarned: Math.round(this.totalEarned),
       act: this.act,
+      actTitle: CHAPTER_TITLES[this.act],
       actGoal: this.getActGoal(),
+      objectiveText: this.computeObjectiveText(),
       attendance: Math.round(this.attendance),
+      attendanceActive: this.attendanceActive,
       priyaBond: Math.round(this.priyaBond),
       carryCount: this.carry.length,
       carryCap: this.getCarryCap(),

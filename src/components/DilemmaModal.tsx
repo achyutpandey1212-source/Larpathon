@@ -30,7 +30,13 @@ export function DilemmaModal({ pending, onChoose }: DilemmaModalProps) {
     return () => window.removeEventListener('keydown', onKey);
   }, [pending, onChoose]);
 
-  const actNum = pending.milestoneId === 'X1' ? 1 : pending.milestoneId === 'X2' ? 2 : 3;
+  const num = Number(pending.milestoneId.replace('X', '')) || 1;
+  const badgeLabel =
+    pending.source === 'gemini'
+      ? pending.modelUsed
+        ? `Live · ${pending.modelUsed.replace('gemini-', 'G-')}`
+        : 'Live Gemini AI'
+      : 'Story Event';
 
   return (
     <div className="fixed inset-0 z-40 flex items-center justify-center bg-[#1F150E]/70 backdrop-blur-sm p-4">
@@ -38,7 +44,6 @@ export function DilemmaModal({ pending, onChoose }: DilemmaModalProps) {
         ref={cardRef}
         className="w-full max-w-xl rounded-3xl bg-[#FFFBF2] border-[4px] border-[#3D2B1F] shadow-toy overflow-hidden"
       >
-        {/* Speaker header */}
         <div
           className="flex items-center gap-3.5 px-5 py-4 border-b-[3px] border-[#3D2B1F]"
           style={{ backgroundColor: `${meta.accent}18` }}
@@ -51,7 +56,7 @@ export function DilemmaModal({ pending, onChoose }: DilemmaModalProps) {
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-1.5">
               <span className="rounded-full bg-[#3D2B1F] text-[#FFFBF2] px-2.5 py-0.5 text-[10px] font-extrabold uppercase">
-                Crossroad {actNum} / 3
+                Crossroad {num} / 4
               </span>
               <span
                 className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-extrabold uppercase ${
@@ -61,7 +66,7 @@ export function DilemmaModal({ pending, onChoose }: DilemmaModalProps) {
                 }`}
               >
                 <Sparkles className="w-2.5 h-2.5" />
-                {pending.source === 'gemini' ? 'Live AI' : 'Story'}
+                {badgeLabel}
               </span>
             </div>
             <h2 className="font-display text-xl md:text-2xl font-bold text-[#3D2B1F] leading-tight mt-1">
@@ -73,13 +78,11 @@ export function DilemmaModal({ pending, onChoose }: DilemmaModalProps) {
           </div>
         </div>
 
-        {/* Setup text */}
         <div className="px-5 pt-4 pb-5">
           <p className="text-sm md:text-[15px] font-semibold text-[#2E2219] leading-relaxed">
             “{pending.card.setup}”
           </p>
 
-          {/* 2 Choices */}
           <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
             {(['A', 'B'] as const).map((side, idx) => {
               const choice = pending.card.choices[idx];

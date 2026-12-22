@@ -2,66 +2,19 @@
   "project": "JUGAAD INC. — From ₹100 to Campus Empire",
   "artStyle": "Warm Tactile Indie Toybox (2D Vector / Overcooked + Brawl Stars inspired)",
   "layers": {
-    "layer1_gameplayCanvas": "100% Procedural Retina Vector Sprites + Offscreen Cached Room 304 Floor (src/engine/sprites.ts)",
-    "layer2_uiPortraitsAndHero": "Generated Cohesive 2D Vector Art Pack (arranged below in public/assets/)",
-    "layer3_audio": "100% Procedural Web Audio API SFX Engine (src/audio/sfx.ts)"
+    "layer1_mapAndPortraits": "Generated Cohesive 2D Vector Art Pack (9 studio assets in public/assets/)",
+    "layer2_canvasSprites": "2.5D Chibi Bodies + Circular-Masked Studio Portrait Heads + Illustrated Room 304 Backdrop",
+    "layer3_audio": "14 Procedural SFX + Adaptive 4-Scene BGM w/ Auto-Ducking + Hybrid Character Voices"
   },
   "assets": [
-    {
-      "id": "title-banner",
-      "path": "/assets/hero/title-banner.jpg",
-      "file": "public/assets/hero/title-banner.jpg",
-      "aspectRatio": "16:9",
-      "role": "Hero cover illustration behind Title Overlay & Devpost thumbnail",
-      "status": "ready"
-    },
-    {
-      "id": "rohan",
-      "path": "/assets/portraits/rohan.jpg",
-      "file": "public/assets/portraits/rohan.jpg",
-      "aspectRatio": "1:1",
-      "role": "Protagonist avatar (Flowchart Start node, HUD badge, Report Card)",
-      "status": "ready"
-    },
-    {
-      "id": "priya",
-      "path": "/assets/portraits/priya.jpg",
-      "file": "public/assets/portraits/priya.jpg",
-      "aspectRatio": "1:1",
-      "role": "CSE Crush / Co-Founder avatar (Dilemma Cards, Priya Bond pill, Power Couple Ending)",
-      "status": "ready"
-    },
-    {
-      "id": "shukla",
-      "path": "/assets/portraits/shukla.jpg",
-      "file": "public/assets/portraits/shukla.jpg",
-      "aspectRatio": "1:1",
-      "role": "Warden Shukla Ji avatar (Raid alert pill, Dilemma Cards, Detained Ending)",
-      "status": "ready"
-    },
-    {
-      "id": "chaturvedi",
-      "path": "/assets/portraits/chaturvedi.jpg",
-      "file": "public/assets/portraits/chaturvedi.jpg",
-      "aspectRatio": "1:1",
-      "role": "Prof. D.K. Chaturvedi avatar (75% Attendance warning, Dilemma Cards, Topper Ending)",
-      "status": "ready"
-    },
-    {
-      "id": "dad",
-      "path": "/assets/portraits/dad.jpg",
-      "file": "public/assets/portraits/dad.jpg",
-      "aspectRatio": "1:1",
-      "role": "Papa Ji WhatsApp DP (Ending Card AI-generated Dad reaction)",
-      "status": "ready"
-    },
-    {
-      "id": "investor",
-      "path": "/assets/portraits/investor.jpg",
-      "file": "public/assets/portraits/investor.jpg",
-      "aspectRatio": "1:1",
-      "role": "Alumni Angel Investor avatar (Act 4 Shark Tank Campus Climax & Dilemma Cards)",
-      "status": "ready"
-    }
+    { "id": "title-banner", "path": "/assets/hero/title-banner.jpg", "aspectRatio": "16:9", "status": "ready" },
+    { "id": "room304-bg", "path": "/assets/map/room304-bg.jpg", "aspectRatio": "16:9", "status": "ready" },
+    { "id": "rohan", "path": "/assets/portraits/rohan.jpg", "aspectRatio": "1:1", "status": "ready" },
+    { "id": "chotu", "path": "/assets/portraits/chotu.jpg", "aspectRatio": "1:1", "status": "ready" },
+    { "id": "priya", "path": "/assets/portraits/priya.jpg", "aspectRatio": "1:1", "status": "ready" },
+    { "id": "shukla", "path": "/assets/portraits/shukla.jpg", "aspectRatio": "1:1", "status": "ready" },
+    { "id": "chaturvedi", "path": "/assets/portraits/chaturvedi.jpg", "aspectRatio": "1:1", "status": "ready" },
+    { "id": "dad", "path": "/assets/portraits/dad.jpg", "aspectRatio": "1:1", "status": "ready" },
+    { "id": "investor", "path": "/assets/portraits/investor.jpg", "aspectRatio": "1:1", "status": "ready" }
   ]
 }

@@ -40,7 +40,6 @@ export function EndingModal({
         ref={cardRef}
         className="w-full max-w-2xl rounded-3xl bg-[#FFFBF2] border-[4px] border-[#3D2B1F] shadow-toy overflow-hidden"
       >
-        {/* Top Ending Banner */}
         <div
           className="flex items-center justify-between px-5 py-4 border-b-[3px] border-[#3D2B1F]"
           style={{ backgroundColor: meta.bg }}
@@ -50,11 +49,11 @@ export function EndingModal({
             <div>
               <div className="flex items-center gap-2">
                 <span className="text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full bg-[#3D2B1F] text-[#FFFBF2]">
-                  Ending {progress.unlockedEndings.length} / 4 Unlocked
+                  Secret Ending {progress.unlockedEndings.length} / 4 Discovered
                 </span>
                 <span className="inline-flex items-center gap-1 rounded-full bg-white/90 border border-[#3D2B1F]/30 px-2 py-0.5 text-[10px] font-extrabold text-emerald-700">
                   <Sparkles className="w-2.5 h-2.5" />
-                  {source === 'gemini' ? 'Live Gemini' : 'Story Verdict'}
+                  {source === 'gemini' ? 'Live Gemini 3.8' : 'Story Verdict'}
                 </span>
               </div>
               <h2 className="font-display text-2xl md:text-3xl font-bold text-[#3D2B1F] leading-tight mt-0.5">
@@ -65,7 +64,6 @@ export function EndingModal({
           </div>
         </div>
 
-        {/* Authentic Papa Ji WhatsApp Card */}
         <div className="px-5 pt-4 pb-2">
           <div className="rounded-2xl overflow-hidden border-[2.5px] border-[#3D2B1F] shadow-toy-sm">
             <div className="flex items-center gap-2.5 bg-[#075E54] px-3.5 py-2.5 text-white">
@@ -99,7 +97,6 @@ export function EndingModal({
             “{verdict.campusLegendLine}”
           </p>
 
-          {/* Compact Run Stats */}
           <div className="mt-3 grid grid-cols-5 gap-2 text-center">
             {[
               { label: 'Net Worth', val: `₹${summary.netWorth.toLocaleString('en-IN')}`, c: 'text-emerald-700' },
@@ -116,7 +113,6 @@ export function EndingModal({
           </div>
         </div>
 
-        {/* Actions */}
         <div className="flex flex-col sm:flex-row items-center justify-center gap-3 px-5 py-4">
           <button
             onClick={onOpenFlowchart}
@@ -130,7 +126,7 @@ export function EndingModal({
             className="flex items-center justify-center gap-2 rounded-2xl bg-emerald-500 hover:bg-emerald-400 px-6 py-3 text-sm font-display font-bold text-white border-[3px] border-[#3D2B1F] shadow-toy transition cursor-pointer w-full sm:w-auto"
           >
             <RotateCcw className="w-4 h-4" />
-            Play Again · Unlock Next Ending
+            Play Again · Find Another Secret Ending
           </button>
         </div>
       </div>

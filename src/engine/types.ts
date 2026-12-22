@@ -6,10 +6,12 @@ export type GamePhase = 'TITLE' | 'PLAYING' | 'PAUSED' | 'CLIMAX' | 'ENDING';
 
 export interface StationState {
   id: StationId;
+  visible: boolean;
   unlocked: boolean;
   paidToward: number;
   craftProgress: number;
   unlockBounce: number;
+  appearScale: number;
 }
 
 export interface Customer {
@@ -76,6 +78,7 @@ export interface FloatingText {
 export type ChotuMode = 'IDLE' | 'TO_STATION' | 'CRAFT' | 'TO_COUNTER' | 'TO_CASH';
 
 export interface ChotuState {
+  visible: boolean;
   hired: boolean;
   paidToward: number;
   x: number;
@@ -116,6 +119,7 @@ export interface PendingCrossroad {
   milestoneId: CrossroadId;
   card: CrossroadCard;
   source: 'gemini' | 'fallback';
+  modelUsed?: string;
 }
 
 export interface RunSummary {
@@ -135,9 +139,12 @@ export interface HudSnapshot {
   phase: GamePhase;
   cash: number;
   totalEarned: number;
-  act: 1 | 2 | 3 | 4;
+  act: 1 | 2 | 3 | 4 | 5;
+  actTitle: string;
   actGoal: number;
+  objectiveText: string;
   attendance: number;
+  attendanceActive: boolean;
   priyaBond: number;
   carryCount: number;
   carryCap: number;

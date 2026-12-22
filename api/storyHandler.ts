@@ -1,51 +1,49 @@
 import { Annotation, END, START, StateGraph } from '@langchain/langgraph';
 import { ChatGoogleGenerativeAI } from '@langchain/google-genai';
+import { z } from 'zod';
 import {
-  CrossroadCardSchema,
   EndingVerdictSchema,
   type ChoiceRecord,
-  type CrossroadCard,
-  type CrossroadId,
   type EndingId,
   type EndingVerdict,
   type PlayerMetrics,
   type StoryRequest,
   type StoryResponse,
 } from '../src/ai/schema.ts';
-import { pickFallbackCrossroad, pickFallbackEnding } from '../src/ai/fallbackDeck.ts';
+import { pickFallbackEnding } from '../src/ai/fallbackDeck.ts';
+
+// Verified latest Gemini 3.x family models (Dec 2026)
+const DEFAULT_PRIMARY_MODEL = 'gemini-3.8-flash';
+const DEFAULT_LITE_MODEL = 'gemini-3.5-flash-lite';
+
+const WhatsappNoteSchema = z.object({
+  whatsappNote: z.string().min(8).max(160),
+});
 
 function classifyArchetype(m: PlayerMetrics): string {
-  if (m.priyaBond >= 55 && m.cash >= 600) return 'POWER_COUPLE_TRACK';
-  if (m.attendance < 77) return 'ATTENDANCE_DANGER';
-  if (m.cash >= 1000 && m.priyaBond < 40) return 'RUTHLESS_HUSTLER';
-  if (m.cash < 300) return 'BROKE_GRINDER';
-  return 'BALANCED_JUGAAD';
-}
-
-function clamp(n: number, min: number, max: number): number {
-  return Math.max(min, Math.min(max, Math.round(n)));
+  if (m.priyaBond >= 65 && m.totalEarned >= 30000) return 'POWER_COUPLE_TRACK';
+  if (m.attendance < 75) return 'ATTENDANCE_DANGER';
+  if (m.totalEarned >= 35000 && m.priyaBond < 40) return 'LONE_WOLF_HUSTLER';
+  if (m.totalEarned < 10000) return 'BROKE_SURVIVOR';
+  return 'HEART_AND_HUSTLE';
 }
 
 function cleanText(s: string, maxLen: number): string {
-  return s
-    .replace(/[`*_#]/g, '')
-    .replace(/\s+/g, ' ')
-    .trim()
-    .slice(0, maxLen);
+  return s.replace(/[`*_#]/g, '').replace(/\s+/g, ' ').trim().slice(0, maxLen);
 }
 
 const StoryGraphState = Annotation.Root({
-  requestType: Annotation<'crossroad' | 'ending'>(),
-  milestoneId: Annotation<'X1' | 'X2' | 'X3' | 'ENDING'>(),
+  requestType: Annotation<'ending' | 'whatsapp'>(),
   endingId: Annotation<EndingId | undefined>(),
   metrics: Annotation<PlayerMetrics>(),
   choiceHistory: Annotation<ChoiceRecord[]>(),
   archetype: Annotation<string>(),
-  rawCard: Annotation<CrossroadCard | null>(),
   rawVerdict: Annotation<EndingVerdict | null>(),
-  validatedCard: Annotation<CrossroadCard | null>(),
+  rawNote: Annotation<string | null>(),
   validatedVerdict: Annotation<EndingVerdict | null>(),
+  validatedNote: Annotation<string | null>(),
   source: Annotation<'gemini' | 'fallback'>(),
+  modelUsed: Annotation<string | undefined>(),
 });
 
 async function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
@@ -60,154 +58,84 @@ async function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
   }
 }
 
-function createModel() {
-  const apiKey = process.env.GEMINI_API_KEY?.trim();
-  if (!apiKey) return null;
-  const modelName = process.env.GEMINI_MODEL?.trim() || 'gemini-2.5-flash-lite';
-  return new ChatGoogleGenerativeAI({
-    apiKey,
-    model: modelName,
-    temperature: 0.9,
-    maxOutputTokens: 420,
-  });
+function getCandidateModels(): string[] {
+  const configured = process.env.GEMINI_MODEL?.trim();
+  return Array.from(new Set([configured || DEFAULT_PRIMARY_MODEL, DEFAULT_LITE_MODEL].filter(Boolean)));
 }
 
-const classifyNode = async (state: typeof StoryGraphState.State) => {
-  return {
-    archetype: classifyArchetype(state.metrics),
-  };
-};
+const classifyNode = async (state: typeof StoryGraphState.State) => ({
+  archetype: classifyArchetype(state.metrics),
+});
 
 const generateStoryNode = async (state: typeof StoryGraphState.State) => {
-  const model = createModel();
-  if (!model) {
-    return { rawCard: null, rawVerdict: null, source: 'fallback' as const };
+  const apiKey = process.env.GEMINI_API_KEY?.trim();
+  if (!apiKey) {
+    return { rawVerdict: null, rawNote: null, source: 'fallback' as const, modelUsed: undefined };
   }
 
   const historySummary =
     state.choiceHistory.length > 0
-      ? state.choiceHistory
-          .map((c) => `${c.milestoneId}: picked "${c.chosenLabel}" (${c.perkId})`)
-          .join(' | ')
-      : 'No prior choices yet.';
+      ? state.choiceHistory.map((c) => `${c.choiceId}: "${c.chosenLabel}"`).join(' | ')
+      : 'Just started the semester.';
 
-  try {
-    if (state.requestType === 'crossroad') {
-      const structured = model.withStructuredOutput(CrossroadCardSchema);
-      const actFlavor =
-        state.milestoneId === 'X1'
-          ? 'Act 1->2: Kettle Maggi hustle expanding into Xerox lab-files, first brush with Priya or seniors.'
-          : state.milestoneId === 'X2'
-            ? 'Act 2->3: Mid-sem pressure, Priya hackathon bug/co-founder choice OR Prof. Chaturvedi 75% attendance scare.'
-            : 'Act 3->4 CLIMAX: Alumni Angel Judge Vikram walks in right as Warden Shukla Ji raids Room 304!';
+  for (const modelName of getCandidateModels()) {
+    try {
+      const model = new ChatGoogleGenerativeAI({
+        apiKey,
+        model: modelName,
+        temperature: 0.9,
+        maxOutputTokens: 380,
+      });
 
+      if (state.requestType === 'whatsapp') {
+        const structured = model.withStructuredOutput(WhatsappNoteSchema);
+        const prompt = [
+          'Write ONE short warm/funny Hinglish WhatsApp line from Papa Ji in Kanpur to his B.Tech son Rohan (Room 304).',
+          `Progress: Chapter ${state.metrics.act}, Fee raised ₹${state.metrics.totalEarned}/₹48000, Attendance ${state.metrics.attendance}%, Priya bond ${state.metrics.priyaBond}%.`,
+          `Choices: ${historySummary}`,
+          'Max 20 words, mention Kanpur/chai/food/Sharma Ji naturally.',
+        ].join('\n');
+        const res = await withTimeout(structured.invoke(prompt), 3500);
+        return { rawNote: res.whatsappNote, source: 'gemini' as const, modelUsed: modelName };
+      }
+
+      const structured = model.withStructuredOutput(EndingVerdictSchema);
+      const endingId = state.endingId ?? 'POWER_COUPLE_UNICORN';
       const prompt = [
-        'You are the comedy writer for "JUGAAD INC.", a hilarious Indian B.Tech hostel tycoon game.',
-        'Characters: Rohan (protagonist), Chotu (1st-yr junior helper), Priya (CSE crush/co-founder), Warden Shukla Ji (mustache, hates kettles, loves adrak chai), Prof. D.K. Chaturvedi ("75% ya Detained!"), Vikram (Shark-Tank alumni investor).',
-        'Write ONE ultra-crisp, witty, readable life crossroad card (max 2 short sentences for setup, player reads in <3 seconds).',
-        'Use light authentic Indian college flavor (UPI, Maggi, lauki, Splitwise, proxy, chai, samosa, Sharma Ji ka beta).',
-        `Milestone: ${state.milestoneId} (${actFlavor})`,
-        `Archetype: ${state.archetype}`,
-        `Live metrics: cash=₹${state.metrics.cash}, totalEarned=₹${state.metrics.totalEarned}, attendance=${state.metrics.attendance}%, priyaBond=${state.metrics.priyaBond}%, raidsDodged=${state.metrics.raidsDodged}`,
-        `Previous choices: ${historySummary}`,
-        'Give 2 meaningfully contrasting choices (money/risk vs Priya/attendance/chai diplomacy) using valid perkId enums.',
+        'Write the emotional, witty final WhatsApp message from Papa Ji (Kanpur) in the Indian B.Tech story RPG "JUGAAD INC. — The ₹48,000 Semester".',
+        `Ending achieved: ${endingId} (Archetype: ${state.archetype})`,
+        `Final Stats: Fee Fund ₹${state.metrics.totalEarned}/₹48,000, Attendance ${state.metrics.attendance}%, Priya Bond ${state.metrics.priyaBond}%`,
+        `Key Choices Made: ${historySummary}`,
+        'Tone: Warm, cinematic Hinglish Indian dad reacting with pride, humor, or heartfelt comfort, referencing Sharma Ji naturally plus a 1-line campus legend epilogue.',
       ].join('\n');
-
-      const result = await withTimeout(structured.invoke(prompt), 3400);
-      return { rawCard: result, source: 'gemini' as const };
+      const res = await withTimeout(structured.invoke(prompt), 3800);
+      return { rawVerdict: res, source: 'gemini' as const, modelUsed: modelName };
+    } catch (err) {
+      console.warn(`[LangGraph ${modelName}]`, err instanceof Error ? err.message : err);
     }
-
-    const structured = model.withStructuredOutput(EndingVerdictSchema);
-    const endingId = state.endingId ?? 'SOLO_HOSTEL_KINGPIN';
-    const prompt = [
-      'You are writing the WhatsApp ending message from Papa Ji (Indian dad) in "JUGAAD INC.", a funny Indian B.Tech hostel tycoon game.',
-      `Ending achieved: ${endingId}`,
-      `Archetype: ${state.archetype}`,
-      `Stats: netWorth=₹${state.metrics.totalEarned}, cash=₹${state.metrics.cash}, attendance=${state.metrics.attendance}%, priyaBond=${state.metrics.priyaBond}%, ordersServed=${state.metrics.ordersServed}, raidsDodged=${state.metrics.raidsDodged}`,
-      `Choices made: ${historySummary}`,
-      'Write a warm, hilarious Hinglish WhatsApp reply from Papa Ji mentioning Sharma Ji ka Beta, plus a 1-line Sharma Ji update and campus legend line. Keep it punchy!',
-    ].join('\n');
-
-    const result = await withTimeout(structured.invoke(prompt), 3400);
-    return { rawVerdict: result, source: 'gemini' as const };
-  } catch (err) {
-    console.warn('[LangGraph generateStoryNode fallback]', err instanceof Error ? err.message : err);
-    return { rawCard: null, rawVerdict: null, source: 'fallback' as const };
   }
+
+  return { rawVerdict: null, rawNote: null, source: 'fallback' as const, modelUsed: undefined };
 };
 
-const validateAndGuardrailNode = async (state: typeof StoryGraphState.State) => {
-  if (state.requestType === 'crossroad') {
-    const milestone = (state.milestoneId === 'ENDING' ? 'X1' : state.milestoneId) as CrossroadId;
-    if (!state.rawCard) {
-      return {
-        validatedCard: pickFallbackCrossroad(milestone, state.metrics.cash + state.metrics.ordersServed),
-        source: 'fallback' as const,
-      };
-    }
-
-    const parsed = CrossroadCardSchema.safeParse(state.rawCard);
-    if (!parsed.success) {
-      return {
-        validatedCard: pickFallbackCrossroad(milestone, state.metrics.ordersServed),
-        source: 'fallback' as const,
-      };
-    }
-
-    const c = parsed.data;
-    const sanitized: CrossroadCard = {
-      title: cleanText(c.title, 42),
-      speaker: c.speaker,
-      setup: cleanText(c.setup, 165),
-      alternateHint: cleanText(c.alternateHint, 80),
-      choices: [
-        {
-          ...c.choices[0],
-          label: cleanText(c.choices[0].label, 36),
-          shortEffect: cleanText(c.choices[0].shortEffect, 40),
-          outcomeLine: cleanText(c.choices[0].outcomeLine, 96),
-          cashDelta: clamp(c.choices[0].cashDelta, -300, 600),
-          attendanceDelta: clamp(c.choices[0].attendanceDelta, -12, 18),
-          priyaDelta: clamp(c.choices[0].priyaDelta, -20, 30),
-        },
-        {
-          ...c.choices[1],
-          label: cleanText(c.choices[1].label, 36),
-          shortEffect: cleanText(c.choices[1].shortEffect, 40),
-          outcomeLine: cleanText(c.choices[1].outcomeLine, 96),
-          cashDelta: clamp(c.choices[1].cashDelta, -300, 600),
-          attendanceDelta: clamp(c.choices[1].attendanceDelta, -12, 18),
-          priyaDelta: clamp(c.choices[1].priyaDelta, -20, 30),
-        },
-      ],
-    };
-
-    return { validatedCard: sanitized, source: 'gemini' as const };
+const validateNode = async (state: typeof StoryGraphState.State) => {
+  if (state.requestType === 'whatsapp') {
+    const note = state.rawNote ? cleanText(state.rawNote, 160) : 'Beta, chai-khaana time pe lena! Papa ko phone kar dena.';
+    return { validatedNote: note, source: state.rawNote ? ('gemini' as const) : ('fallback' as const) };
   }
 
-  const endingId: EndingId = state.endingId ?? 'SOLO_HOSTEL_KINGPIN';
-  if (!state.rawVerdict) {
-    return {
-      validatedVerdict: pickFallbackEnding(endingId),
-      source: 'fallback' as const,
-    };
+  const endingId: EndingId = state.endingId ?? 'POWER_COUPLE_UNICORN';
+  const parsed = state.rawVerdict ? EndingVerdictSchema.safeParse(state.rawVerdict) : null;
+  if (!parsed || !parsed.success) {
+    return { validatedVerdict: pickFallbackEnding(endingId), source: 'fallback' as const };
   }
-
-  const parsed = EndingVerdictSchema.safeParse(state.rawVerdict);
-  if (!parsed.success) {
-    return {
-      validatedVerdict: pickFallbackEnding(endingId),
-      source: 'fallback' as const,
-    };
-  }
-
   const v = parsed.data;
   return {
     validatedVerdict: {
-      headline: cleanText(v.headline, 46),
-      dadMessage: cleanText(v.dadMessage, 200),
-      sharmaJiUpdate: cleanText(v.sharmaJiUpdate, 120),
-      campusLegendLine: cleanText(v.campusLegendLine, 120),
+      headline: cleanText(v.headline, 52),
+      dadMessage: cleanText(v.dadMessage, 240),
+      sharmaJiUpdate: cleanText(v.sharmaJiUpdate, 130),
+      campusLegendLine: cleanText(v.campusLegendLine, 140),
     },
     source: 'gemini' as const,
   };
@@ -216,7 +144,7 @@ const validateAndGuardrailNode = async (state: typeof StoryGraphState.State) => 
 const storyGraph = new StateGraph(StoryGraphState)
   .addNode('classifyPlayerState', classifyNode)
   .addNode('generateStoryNode', generateStoryNode)
-  .addNode('validateAndGuardrail', validateAndGuardrailNode)
+  .addNode('validateAndGuardrail', validateNode)
   .addEdge(START, 'classifyPlayerState')
   .addEdge('classifyPlayerState', 'generateStoryNode')
   .addEdge('generateStoryNode', 'validateAndGuardrail')
@@ -225,64 +153,47 @@ const storyGraph = new StateGraph(StoryGraphState)
 
 export async function handleStoryRequest(body: unknown): Promise<StoryResponse> {
   const input = (body && typeof body === 'object' ? body : {}) as Partial<StoryRequest>;
-  const requestType = input.requestType === 'ending' ? 'ending' : 'crossroad';
-  const milestoneId =
-    input.milestoneId === 'X1' ||
-    input.milestoneId === 'X2' ||
-    input.milestoneId === 'X3' ||
-    input.milestoneId === 'ENDING'
-      ? input.milestoneId
-      : requestType === 'ending'
-        ? 'ENDING'
-        : 'X1';
-
+  const requestType = input.requestType === 'whatsapp' ? 'whatsapp' : 'ending';
   const metrics: PlayerMetrics = {
     cash: Number(input.metrics?.cash ?? 100),
     totalEarned: Number(input.metrics?.totalEarned ?? 100),
     attendance: Number(input.metrics?.attendance ?? 82),
     priyaBond: Number(input.metrics?.priyaBond ?? 18),
-    act: (input.metrics?.act === 2 || input.metrics?.act === 3 || input.metrics?.act === 4
-      ? input.metrics.act
-      : 1) as 1 | 2 | 3 | 4,
+    act: Number(input.metrics?.act ?? 1),
     raidsDodged: Number(input.metrics?.raidsDodged ?? 0),
     ordersServed: Number(input.metrics?.ordersServed ?? 0),
   };
-
-  const choiceHistory: ChoiceRecord[] = Array.isArray(input.choiceHistory)
-    ? input.choiceHistory.slice(0, 6)
-    : [];
+  const choiceHistory = Array.isArray(input.choiceHistory) ? input.choiceHistory.slice(0, 10) : [];
 
   const finalState = await storyGraph.invoke({
     requestType,
-    milestoneId,
     endingId: input.endingId,
     metrics,
     choiceHistory,
-    archetype: 'BALANCED_JUGAAD',
-    rawCard: null,
+    archetype: 'HEART_AND_HUSTLE',
     rawVerdict: null,
-    validatedCard: null,
+    rawNote: null,
     validatedVerdict: null,
+    validatedNote: null,
     source: 'fallback',
+    modelUsed: undefined,
   });
 
-  if (requestType === 'crossroad') {
+  if (requestType === 'whatsapp') {
     return {
-      requestType: 'crossroad',
-      milestoneId,
+      requestType: 'whatsapp',
       archetype: finalState.archetype,
       source: finalState.source,
-      card:
-        finalState.validatedCard ??
-        pickFallbackCrossroad((milestoneId === 'ENDING' ? 'X1' : milestoneId) as CrossroadId),
+      modelUsed: finalState.modelUsed,
+      whatsappNote: finalState.validatedNote ?? 'Beta, khana time pe khana! Tension mat lo.',
     };
   }
 
   return {
     requestType: 'ending',
-    milestoneId: 'ENDING',
     archetype: finalState.archetype,
     source: finalState.source,
-    verdict: finalState.validatedVerdict ?? pickFallbackEnding(input.endingId ?? 'SOLO_HOSTEL_KINGPIN'),
+    modelUsed: finalState.modelUsed,
+    verdict: finalState.validatedVerdict ?? pickFallbackEnding(input.endingId ?? 'POWER_COUPLE_UNICORN'),
   };
 }

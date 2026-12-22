@@ -2,42 +2,43 @@ export const WORLD_W = 960;
 export const WORLD_H = 600;
 
 export const ROOM_BOUNDS = {
-  minX: 72,
-  maxX: 888,
-  minY: 112,
-  maxY: 446,
+  minX: 78,
+  maxX: 882,
+  minY: 132,
+  maxY: 432,
 };
 
 export const CORRIDOR_Y = 528;
 
-export const PLAYER_RADIUS = 20;
-export const MAX_SPEED = 268;
-export const ACCEL = 2200;
+export const MAX_SPEED = 258;
+export const ACCEL = 2050;
 export const FRICTION = 16;
 export const JOYSTICK_DEADZONE = 8;
 export const JOYSTICK_MAX_RADIUS = 58;
 
-export const CHOTU_SPEED = 192;
-export const CHOTU_TURBO_SPEED = 272;
+export const CHOTU_SPEED = 178;
+export const CHOTU_TURBO_SPEED = 255;
 export const CHOTU_CAPACITY = 3;
 
 export const MAGNET_RADIUS_PLAYER = 122;
 export const MAGNET_RADIUS_CHOTU = 96;
-export const PAD_DRAIN_RATE = 460; // ₹ per second
+export const PAD_DRAIN_RATE = 360; // Smooth, tactile unlock drain (₹/s)
 
-export const CLIMAX_DURATION_SEC = 30;
-export const RAID_WARNING_SEC = 4.0;
-export const RAID_PATROL_SEC = 3.6;
+export const CLIMAX_DURATION_SEC = 45;
+export const RAID_WARNING_SEC = 5.5;
+export const RAID_PATROL_SEC = 3.8;
 
 export const STARTING_CASH = 100;
-export const STARTING_ATTENDANCE = 82;
+export const STARTING_ATTENDANCE = 84;
 export const STARTING_PRIYA = 18;
 
-// Cumulative revenue milestones so buying upgrades NEVER blocks story flow!
+// Longer 5-Chapter / 4-Crossroad progression (target ~4.5–5.5 min full story!)
 export const MILESTONE_REVENUE = {
-  X1: 350,
-  X2: 1200,
-  X3: 2400,
+  XEROX_REVEAL: 240, // Or after serving 3 Maggi bowls
+  X1: 580,
+  X2: 1550,
+  X3: 3100,
+  X4: 5000,
 };
 
 export const STATIONS = {
@@ -46,14 +47,14 @@ export const STATIONS = {
     item: 'maggi' as const,
     label: 'Electric Kettle',
     shortLabel: 'Maggi',
-    x: 175,
-    y: 132,
-    padX: 175,
-    padY: 215,
-    padR: 48,
+    x: 190,
+    y: 138,
+    padX: 190,
+    padY: 214,
+    padR: 46,
     cost: 0,
     price: 55,
-    craftSec: 0.42,
+    craftSec: 1.2,
     color: '#F59E0B',
   },
   xerox: {
@@ -62,13 +63,13 @@ export const STATIONS = {
     label: 'Xerox Lab-File',
     shortLabel: 'Lab File',
     x: 480,
-    y: 132,
+    y: 138,
     padX: 480,
-    padY: 215,
-    padR: 52,
+    padY: 214,
+    padR: 48,
     cost: 320,
-    price: 150,
-    craftSec: 0.62,
+    price: 155,
+    craftSec: 1.6,
     color: '#06B6D4',
   },
   coding: {
@@ -76,54 +77,54 @@ export const STATIONS = {
     item: 'code' as const,
     label: 'MERN / AI Desk',
     shortLabel: 'Code Gig',
-    x: 785,
-    y: 132,
-    padX: 785,
-    padY: 215,
-    padR: 52,
-    cost: 1050,
-    price: 340,
-    craftSec: 0.82,
+    x: 770,
+    y: 138,
+    padX: 770,
+    padY: 214,
+    padR: 48,
+    cost: 1350,
+    price: 360,
+    craftSec: 2.05,
     color: '#8B5CF6',
   },
 };
 
 export const PADS = {
   study: {
-    x: 138,
-    y: 356,
-    r: 48,
-    holdSec: 1.35,
-    gain: 12,
+    x: 142,
+    y: 350,
+    r: 46,
+    holdSec: 1.75,
+    gain: 14,
   },
   hireChotu: {
-    x: 312,
-    y: 356,
-    r: 48,
-    cost: 550,
+    x: 316,
+    y: 350,
+    r: 46,
+    cost: 620,
   },
   hideChai: {
     x: 822,
-    y: 356,
-    r: 50,
+    y: 350,
+    r: 48,
   },
   counter: {
     x: 480,
-    y: 462,
+    y: 454,
     padX: 480,
-    padY: 412,
-    padR: 60,
+    padY: 400,
+    padR: 54,
   },
 };
 
-export const PRIYA_SPOT = { x: 382, y: 418 };
-export const CASH_SCATTER = { minX: 575, maxX: 695, minY: 385, maxY: 444 };
+export const PRIYA_SPOT = { x: 382, y: 408 };
+export const CASH_SCATTER = { minX: 565, maxX: 695, minY: 378, maxY: 432 };
 
 export const QUEUE_SLOTS = [
-  { x: 480, y: 518 },
-  { x: 412, y: 540 },
-  { x: 548, y: 540 },
-  { x: 346, y: 558 },
+  { x: 480, y: 522 },
+  { x: 396, y: 540 },
+  { x: 564, y: 540 },
+  { x: 316, y: 554 },
 ];
 
 export const COLORS = {

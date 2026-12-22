@@ -1,63 +1,23 @@
 import { z } from 'zod';
 
-export const PerkIdSchema = z.enum([
-  'NONE',
-  'PRIYA_COFOUNDER_2X',
-  'CHOTU_TURBO',
-  'WARDEN_CHAI_PASS',
-  'SURGE_PRICING',
-  'ATTENDANCE_SHIELD',
-  'GOLDEN_VIP_RUSH',
-]);
-export type PerkId = z.infer<typeof PerkIdSchema>;
-
-export const SpeakerSchema = z.enum([
-  'PRIYA',
-  'SHUKLA',
-  'CHATURVEDI',
-  'SENIOR',
-  'DAD',
-  'INVESTOR',
-]);
-export type SpeakerId = z.infer<typeof SpeakerSchema>;
+export const ChoiceIdSchema = z.enum(['C1', 'C2', 'C3', 'C4', 'C5', 'C6', 'C7']);
+export type ChoiceId = z.infer<typeof ChoiceIdSchema>;
 
 export const EndingIdSchema = z.enum([
   'POWER_COUPLE_UNICORN',
+  'BITTERSWEET_FOUNDER',
   'SOLO_HOSTEL_KINGPIN',
-  'SHARMA_JI_TOPPER',
-  'DETAINED_BY_SHUKLA',
+  'CHATURVEDI_SCHOLAR',
+  'NAME_STRUCK_OFF',
+  'HOSTEL_FAMILY_SECRET',
 ]);
 export type EndingId = z.infer<typeof EndingIdSchema>;
 
-export const MilestoneIdSchema = z.enum(['X1', 'X2', 'X3', 'ENDING']);
-export type MilestoneId = z.infer<typeof MilestoneIdSchema>;
-export type CrossroadId = 'X1' | 'X2' | 'X3';
-
-export const ChoiceOptionSchema = z.object({
-  label: z.string().min(2).max(36),
-  shortEffect: z.string().min(2).max(40),
-  cashDelta: z.number().int().min(-300).max(600),
-  attendanceDelta: z.number().int().min(-12).max(18),
-  priyaDelta: z.number().int().min(-20).max(30),
-  perkId: PerkIdSchema,
-  outcomeLine: z.string().min(4).max(96),
-});
-export type ChoiceOption = z.infer<typeof ChoiceOptionSchema>;
-
-export const CrossroadCardSchema = z.object({
-  title: z.string().min(3).max(42),
-  speaker: SpeakerSchema,
-  setup: z.string().min(10).max(165),
-  choices: z.tuple([ChoiceOptionSchema, ChoiceOptionSchema]),
-  alternateHint: z.string().min(6).max(80),
-});
-export type CrossroadCard = z.infer<typeof CrossroadCardSchema>;
-
 export const EndingVerdictSchema = z.object({
-  headline: z.string().min(4).max(46),
-  dadMessage: z.string().min(10).max(200),
-  sharmaJiUpdate: z.string().min(6).max(120),
-  campusLegendLine: z.string().min(6).max(120),
+  headline: z.string().min(4).max(52),
+  dadMessage: z.string().min(10).max(240),
+  sharmaJiUpdate: z.string().min(6).max(130),
+  campusLegendLine: z.string().min(6).max(140),
 });
 export type EndingVerdict = z.infer<typeof EndingVerdictSchema>;
 
@@ -66,124 +26,38 @@ export interface PlayerMetrics {
   totalEarned: number;
   attendance: number;
   priyaBond: number;
-  act: 1 | 2 | 3 | 4;
+  act: number;
   raidsDodged: number;
   ordersServed: number;
 }
 
 export interface ChoiceRecord {
-  milestoneId: CrossroadId;
+  choiceId: ChoiceId;
   title: string;
-  speaker: SpeakerId;
   chosenLabel: string;
   chosenSide: 'A' | 'B';
   unchosenLabel: string;
   alternateHint: string;
-  perkId: PerkId;
   outcomeLine: string;
 }
 
 export interface StoryRequest {
-  requestType: 'crossroad' | 'ending';
-  milestoneId: MilestoneId;
+  requestType: 'ending' | 'whatsapp';
   endingId?: EndingId;
   metrics: PlayerMetrics;
   choiceHistory: ChoiceRecord[];
 }
 
 export interface StoryResponse {
-  requestType: 'crossroad' | 'ending';
-  milestoneId: MilestoneId;
+  requestType: 'ending' | 'whatsapp';
   archetype: string;
   source: 'gemini' | 'fallback';
-  card?: CrossroadCard;
+  modelUsed?: string;
   verdict?: EndingVerdict;
+  whatsappNote?: string;
 }
 
-export const PERK_META: Record<
-  Exclude<PerkId, 'NONE'>,
-  { label: string; short: string; color: string; bg: string }
-> = {
-  PRIYA_COFOUNDER_2X: {
-    label: 'Priya Co-Founder (2× Tips)',
-    short: '2× Priya',
-    color: '#BE123C',
-    bg: '#FFE4E6',
-  },
-  CHOTU_TURBO: {
-    label: 'Chotu Turbo Mode (1.4× Speed)',
-    short: 'Turbo Chotu',
-    color: '#B45309',
-    bg: '#FEF3C7',
-  },
-  WARDEN_CHAI_PASS: {
-    label: 'Adrak Chai Pass (Auto-Defuse Raid)',
-    short: 'Chai Shield',
-    color: '#0F766E',
-    bg: '#CCFBF1',
-  },
-  SURGE_PRICING: {
-    label: 'Midnight Surge (+40% Cash)',
-    short: '+40% Surge',
-    color: '#047857',
-    bg: '#D1FAE5',
-  },
-  ATTENDANCE_SHIELD: {
-    label: 'Proxy Shield (Slow Decay 45s)',
-    short: 'Att. Shield',
-    color: '#1D4ED8',
-    bg: '#DBEAFE',
-  },
-  GOLDEN_VIP_RUSH: {
-    label: 'Alumni VIP Wave (2.5× Orders)',
-    short: 'VIP Rush',
-    color: '#A16207',
-    bg: '#FEF9C3',
-  },
-};
-
-export const SPEAKER_META: Record<
-  SpeakerId,
-  { name: string; role: string; avatar: string; accent: string }
-> = {
-  PRIYA: {
-    name: 'Priya',
-    role: 'CSE Topper · Crush & Co-Founder',
-    avatar: '/assets/portraits/priya.jpg',
-    accent: '#F43F5E',
-  },
-  SHUKLA: {
-    name: 'Warden Shukla Ji',
-    role: 'Room Raid Legend · Chai Lover',
-    avatar: '/assets/portraits/shukla.jpg',
-    accent: '#EF4444',
-  },
-  CHATURVEDI: {
-    name: 'Prof. D.K. Chaturvedi',
-    role: 'HOD · "75% Ya Detained!"',
-    avatar: '/assets/portraits/chaturvedi.jpg',
-    accent: '#3B82F6',
-  },
-  SENIOR: {
-    name: 'Bunty Bhaiya (4th Yr)',
-    role: 'Hostel Legend · Midnight Regular',
-    avatar: '/assets/portraits/rohan.jpg',
-    accent: '#D97706',
-  },
-  DAD: {
-    name: 'Papa Ji',
-    role: 'Chief Sharma-Ji Comparator',
-    avatar: '/assets/portraits/dad.jpg',
-    accent: '#075E54',
-  },
-  INVESTOR: {
-    name: 'Vikram (Alumni Angel)',
-    role: 'Shark Tank Campus Judge',
-    avatar: '/assets/portraits/investor.jpg',
-    accent: '#0F172A',
-  },
-};
-
+// Metadata for REVEALED endings only — locked slots never show titles/criteria!
 export const ENDING_META: Record<
   EndingId,
   {
@@ -191,7 +65,8 @@ export const ENDING_META: Record<
     emoji: string;
     accent: string;
     bg: string;
-    subtitle: string;
+    tagline: string;
+    isHidden?: boolean;
   }
 > = {
   POWER_COUPLE_UNICORN: {
@@ -199,27 +74,51 @@ export const ENDING_META: Record<
     emoji: '🏆',
     accent: '#F43F5E',
     bg: '#FFF1F2',
-    subtitle: 'High Cash · Priya ≥ 70% · Attendance ≥ 75%',
+    tagline: 'Co-founders in code, hustle, and heart.',
+  },
+  BITTERSWEET_FOUNDER: {
+    title: 'Bittersweet Founder',
+    emoji: '💔',
+    accent: '#8B5CF6',
+    bg: '#F5F3FF',
+    tagline: 'See you on the other side, co-founder.',
   },
   SOLO_HOSTEL_KINGPIN: {
-    title: 'Solo Hostel Kingpin',
+    title: 'Solo Kingpin',
     emoji: '🏍️',
     accent: '#10B981',
     bg: '#ECFDF5',
-    subtitle: 'High Cash · Solo Hustle · Attendance ≥ 75%',
+    tagline: 'Rich in Room 304 — nobody left to share the chai.',
   },
-  SHARMA_JI_TOPPER: {
-    title: 'Sharma Ji Topper',
+  CHATURVEDI_SCHOLAR: {
+    title: "Chaturvedi's Scholar",
     emoji: '🎓',
     accent: '#3B82F6',
     bg: '#EFF6FF',
-    subtitle: 'Safe Attendance · Balanced Campus Path',
+    tagline: 'Scholarship secured. Safe life, lingering "what if?"',
   },
-  DETAINED_BY_SHUKLA: {
-    title: 'Detained by Shukla Ji',
+  NAME_STRUCK_OFF: {
+    title: 'Name Struck Off',
     emoji: '🚨',
     accent: '#EF4444',
     bg: '#FEF2F2',
-    subtitle: 'Attendance < 75% or Caught Broke in Raid',
+    tagline: 'Bus back to Kanpur — "Phir se karenge, beta."',
+  },
+  HOSTEL_FAMILY_SECRET: {
+    title: 'Hostel Family (TRUE ENDING)',
+    emoji: '🌟',
+    accent: '#D97706',
+    bg: '#FEF3C7',
+    tagline: 'The whole hostel stood up. 1996 reborn.',
+    isHidden: true,
   },
 };
+
+export const ALL_ENDING_IDS: EndingId[] = [
+  'POWER_COUPLE_UNICORN',
+  'BITTERSWEET_FOUNDER',
+  'SOLO_HOSTEL_KINGPIN',
+  'CHATURVEDI_SCHOLAR',
+  'NAME_STRUCK_OFF',
+  'HOSTEL_FAMILY_SECRET',
+];

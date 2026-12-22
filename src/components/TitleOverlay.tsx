@@ -46,22 +46,20 @@ export function TitleOverlay({
 
   return (
     <div className="absolute inset-0 z-30 flex items-center justify-center p-4">
-      {/* Hero Banner backdrop blended warmly over live canvas */}
       <img
         src="/assets/hero/title-banner.jpg"
         alt="Jugaad Inc. Room 304"
-        className="absolute inset-0 w-full h-full object-cover opacity-90"
+        className="absolute inset-0 w-full h-full object-cover opacity-95"
       />
-      <div className="absolute inset-0 bg-gradient-to-t from-[#261A12]/90 via-[#261A12]/45 to-[#261A12]/35" />
+      <div className="absolute inset-0 bg-gradient-to-t from-[#261A12]/88 via-[#261A12]/42 to-[#261A12]/30" />
 
-      {/* Top corner controls */}
       <div className="absolute top-4 right-4 z-10 flex items-center gap-2">
         <button
           onClick={onOpenFlowchart}
           className="flex items-center gap-1.5 rounded-full bg-[#FFFBF2]/95 px-3.5 py-2 text-xs font-extrabold text-[#3D2B1F] border-2 border-[#3D2B1F] shadow-toy-sm hover:scale-105 active:scale-95 transition cursor-pointer"
         >
           <GitBranch className="w-3.5 h-3.5 text-emerald-600" />
-          <span>{unlockedCount}/4 Endings</span>
+          <span>{unlockedCount > 0 ? `${unlockedCount}/4 Secret Endings` : '4 Secret Endings'}</span>
         </button>
         <button
           onClick={onToggleMute}
@@ -72,14 +70,13 @@ export function TitleOverlay({
         </button>
       </div>
 
-      {/* Center hero card */}
       <div
         ref={cardRef}
         className="relative z-10 w-full max-w-xl rounded-3xl bg-[#FFFBF2]/94 backdrop-blur-md border-[4px] border-[#3D2B1F] shadow-toy p-6 md:p-8 text-center"
       >
         <div className="inline-flex items-center gap-1.5 rounded-full bg-amber-100 border-2 border-amber-500 px-3 py-1 text-[11px] font-extrabold uppercase tracking-wider text-amber-800 mb-3">
           <Sparkles className="w-3.5 h-3.5" />
-          Larpathon · AI-Driven B.Tech Hostel Tycoon
+          5-Chapter AI Story · 4 Secret Endings
         </div>
 
         <h1 className="font-display text-5xl md:text-6xl font-bold tracking-tight text-[#3D2B1F] leading-none">
@@ -90,13 +87,13 @@ export function TitleOverlay({
         </p>
 
         <p className="mt-3 text-sm text-[#4B3A2E] max-w-md mx-auto leading-snug font-medium">
-          Survive Room 304 with a smuggled kettle, hire <b>Chotu</b>, dodge <b>Warden Shukla Ji</b>, guard <b>75% attendance</b>, and win <b>Priya</b> before Shark Tank Campus!
+          Build your Room 304 hustle <b>step-by-step</b>: start with a Maggi kettle, unlock Xerox &amp; MERN gigs, hire <b>Chotu</b>, outsmart <b>Shukla Ji</b>, and shape your fate across <b>4 AI-driven crossroads</b>.
         </p>
 
-        {/* Character trio badges */}
         <div className="mt-4 flex items-center justify-center -space-x-2">
           {[
             { src: '/assets/portraits/rohan.jpg', alt: 'Rohan' },
+            { src: '/assets/portraits/chotu.jpg', alt: 'Chotu' },
             { src: '/assets/portraits/priya.jpg', alt: 'Priya' },
             { src: '/assets/portraits/shukla.jpg', alt: 'Shukla Ji' },
             { src: '/assets/portraits/chaturvedi.jpg', alt: 'Chaturvedi' },
@@ -115,8 +112,8 @@ export function TitleOverlay({
 
         <div className="mt-5 flex flex-wrap items-center justify-center gap-2 text-[11px] font-bold text-[#3D2B1F]">
           <span className="rounded-full bg-[#F5ECD7] border border-[#3D2B1F]/30 px-2.5 py-1">⌨️ WASD / Drag Move</span>
-          <span className="rounded-full bg-[#F5ECD7] border border-[#3D2B1F]/30 px-2.5 py-1">🍜 Auto-Craft & Vacuum ₹</span>
-          <span className="rounded-full bg-[#F5ECD7] border border-[#3D2B1F]/30 px-2.5 py-1">🤖 Live LangGraph AI</span>
+          <span className="rounded-full bg-[#F5ECD7] border border-[#3D2B1F]/30 px-2.5 py-1">🍜 Step-by-Step Upgrades</span>
+          <span className="rounded-full bg-[#F5ECD7] border border-[#3D2B1F]/30 px-2.5 py-1">🤖 Gemini 3.8 Story AI</span>
         </div>
 
         <div className="mt-6 flex flex-col sm:flex-row items-center justify-center gap-3">
@@ -126,7 +123,7 @@ export function TitleOverlay({
             className="flex items-center justify-center gap-2.5 rounded-2xl bg-emerald-500 hover:bg-emerald-400 active:translate-y-0.5 px-8 py-3.5 text-lg font-display font-bold text-white border-[3px] border-[#3D2B1F] shadow-toy transition cursor-pointer w-full sm:w-auto"
           >
             <Play className="w-5 h-5 fill-current" />
-            START HUSTLE (₹100)
+            START CHAPTER 1 (₹100)
           </button>
           <button
             onClick={onOpenFlowchart}
@@ -139,7 +136,7 @@ export function TitleOverlay({
 
         {bestNetWorth > 0 && (
           <div className="mt-3 text-[11px] font-bold text-emerald-700 font-mono-num">
-            Best Campus Empire: ₹{bestNetWorth.toLocaleString('en-IN')} · {unlockedCount}/4 Endings Unlocked
+            Best Campus Empire: ₹{bestNetWorth.toLocaleString('en-IN')} · {unlockedCount}/4 Secret Endings Discovered
           </div>
         )}
       </div>

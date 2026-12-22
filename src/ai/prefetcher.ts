@@ -1,61 +1,39 @@
-import { pickFallbackCrossroad, pickFallbackEnding } from './fallbackDeck.ts';
-import type {
-  ChoiceRecord,
-  CrossroadCard,
-  CrossroadId,
-  EndingId,
-  EndingVerdict,
-  PlayerMetrics,
-  StoryRequest,
-  StoryResponse,
-} from './schema.ts';
-
-// Zero-latency background prefetch manager:
-// Fires /api/story silently 15-35s before milestones so player NEVER sees a spinner.
+import { pickFallbackEnding } from './fallbackDeck.ts';
+import type { ChoiceRecord, EndingId, EndingVerdict, PlayerMetrics, StoryRequest, StoryResponse } from './schema.ts';
 
 export class StoryPrefetcher {
-  private crossroadCache = new Map<CrossroadId, { card: CrossroadCard; source: 'gemini' | 'fallback' }>();
-  private endingCache = new Map<EndingId, { verdict: EndingVerdict; source: 'gemini' | 'fallback' }>();
+  private endingCache = new Map<EndingId, { verdict: EndingVerdict; source: 'gemini' | 'fallback'; modelUsed?: string }>();
+  private noteCache: string | null = null;
   private inFlight = new Set<string>();
-  private seed = Math.floor(Math.random() * 10);
 
   reset() {
-    this.crossroadCache.clear();
     this.endingCache.clear();
+    this.noteCache = null;
     this.inFlight.clear();
-    this.seed = Math.floor(Math.random() * 10);
   }
 
-  prefetchCrossroad(milestoneId: CrossroadId, metrics: PlayerMetrics, choiceHistory: ChoiceRecord[]) {
-    const key = `X:${milestoneId}`;
-    if (this.crossroadCache.has(milestoneId) || this.inFlight.has(key)) return;
-    this.inFlight.add(key);
-
-    const payload: StoryRequest = {
-      requestType: 'crossroad',
-      milestoneId,
-      metrics,
-      choiceHistory,
-    };
-
+  prefetchWhatsappNote(metrics: PlayerMetrics, choiceHistory: ChoiceRecord[]) {
+    if (this.inFlight.has('WA')) return;
+    this.inFlight.add('WA');
+    const payload: StoryRequest = { requestType: 'whatsapp', metrics, choiceHistory };
     fetch('/api/story', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload),
     })
-      .then(async (res) => {
-        if (!res.ok) return;
-        const data = (await res.json()) as StoryResponse;
-        if (data.card) {
-          this.crossroadCache.set(milestoneId, { card: data.card, source: data.source });
-        }
+      .then(async (r) => {
+        if (!r.ok) return;
+        const d = (await r.json()) as StoryResponse;
+        if (d.whatsappNote) this.noteCache = d.whatsappNote;
       })
-      .catch(() => {
-        // Fallback deck handles offline/error seamlessly
-      })
-      .finally(() => {
-        this.inFlight.delete(key);
-      });
+      .catch(() => {})
+      .finally(() => this.inFlight.delete('WA'));
+  }
+
+  consumeWhatsappNote(): string | null {
+    const n = this.noteCache;
+    this.noteCache = null;
+    return n;
   }
 
   prefetchEnding(endingId: EndingId, metrics: PlayerMetrics, choiceHistory: ChoiceRecord[]) {
@@ -63,14 +41,7 @@ export class StoryPrefetcher {
     if (this.endingCache.has(endingId) || this.inFlight.has(key)) return;
     this.inFlight.add(key);
 
-    const payload: StoryRequest = {
-      requestType: 'ending',
-      milestoneId: 'ENDING',
-      endingId,
-      metrics,
-      choiceHistory,
-    };
-
+    const payload: StoryRequest = { requestType: 'ending', endingId, metrics, choiceHistory };
     fetch('/api/story', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -80,39 +51,19 @@ export class StoryPrefetcher {
         if (!res.ok) return;
         const data = (await res.json()) as StoryResponse;
         if (data.verdict) {
-          this.endingCache.set(endingId, { verdict: data.verdict, source: data.source });
+          this.endingCache.set(endingId, { verdict: data.verdict, source: data.source, modelUsed: data.modelUsed });
         }
       })
-      .catch(() => {
-        // Silent fallback
-      })
-      .finally(() => {
-        this.inFlight.delete(key);
-      });
+      .catch(() => {})
+      .finally(() => this.inFlight.delete(key));
   }
 
-  /** Strictly synchronous 0ms consume — never blocks gameplay! */
-  consumeCrossroad(milestoneId: CrossroadId): { card: CrossroadCard; source: 'gemini' | 'fallback' } {
-    const cached = this.crossroadCache.get(milestoneId);
-    if (cached) {
-      this.crossroadCache.delete(milestoneId);
-      return cached;
-    }
-    return {
-      card: pickFallbackCrossroad(milestoneId, this.seed + milestoneId.charCodeAt(1)),
-      source: 'fallback',
-    };
-  }
-
-  consumeEnding(endingId: EndingId): { verdict: EndingVerdict; source: 'gemini' | 'fallback' } {
+  consumeEnding(endingId: EndingId): { verdict: EndingVerdict; source: 'gemini' | 'fallback'; modelUsed?: string } {
     const cached = this.endingCache.get(endingId);
     if (cached) {
       this.endingCache.delete(endingId);
       return cached;
     }
-    return {
-      verdict: pickFallbackEnding(endingId),
-      source: 'fallback',
-    };
+    return { verdict: pickFallbackEnding(endingId), source: 'fallback' };
   }
 }
