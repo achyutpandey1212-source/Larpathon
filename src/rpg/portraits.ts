@@ -22,41 +22,41 @@ export const CHARACTER_INFO: Record<
 > = {
   ROHAN: {
     name: 'Rohan Verma',
-    role: 'ECE 2nd Yr · Room 304',
+    role: '2nd Year ECE · Block B',
     portrait: '/assets/portraits/rohan.jpg',
     voice: 'ROHAN',
     accent: '#F97316',
   },
   PRIYA: {
     name: 'Priya Nair',
-    role: 'CSE Prodigy · Kochi',
+    role: '2nd Year CSE · Embedded Systems',
     portrait: '/assets/portraits/priya.jpg',
     voice: 'PRIYA',
     accent: '#F43F5E',
   },
   CHOTU: {
-    name: 'Chotu (Aman)',
-    role: '1st Yr · Patna',
+    name: 'Aman Yadav',
+    role: '1st Year ECE · Patna',
     portrait: '/assets/portraits/chotu.jpg',
     voice: 'CHOTU',
     accent: '#EAB308',
   },
   SHUKLA: {
-    name: 'Warden Shukla Ji',
-    role: 'Hostel Boss · Class of ’96',
+    name: 'R.K. Shukla',
+    role: 'Chief Warden · Batch of ’96',
     portrait: '/assets/portraits/shukla.jpg',
     voice: 'SHUKLA',
     accent: '#DC2626',
   },
   CHATURVEDI: {
     name: 'Prof. D.K. Chaturvedi',
-    role: 'ECE HOD · "75% ya Detained!"',
+    role: 'Head of Department, ECE',
     portrait: '/assets/portraits/chaturvedi.jpg',
     voice: 'CHATURVEDI',
     accent: '#2563EB',
   },
   DAD: {
-    name: 'Papa Ji',
+    name: 'Papa (Rajesh Verma)',
     role: 'Verma Electronics · Kanpur',
     portrait: '/assets/portraits/dad.jpg',
     voice: 'DAD',
@@ -64,14 +64,14 @@ export const CHARACTER_INFO: Record<
   },
   INVESTOR: {
     name: 'Vikram Rao',
-    role: 'Alumni Angel · Shark Tank Judge',
+    role: 'Managing Partner, Rao Ventures · ’96',
     portrait: '/assets/portraits/investor.jpg',
     voice: 'INVESTOR',
     accent: '#0F172A',
   },
   KABIR: {
     name: 'Kabir Malhotra',
-    role: '3rd Yr CSE · Malhotra Notes',
+    role: '3rd Year CSE · Malhotra Notes',
     portrait: svgAvatar(
       '#EEF2FF',
       '#1E293B',
@@ -83,8 +83,8 @@ export const CHARACTER_INFO: Record<
     accent: '#4F46E5',
   },
   BUNTY: {
-    name: 'Bunty Bhaiya',
-    role: '4th Yr Senior · Hostel Legend',
+    name: 'Harsh Gill',
+    role: '4th Year Mechanical',
     portrait: svgAvatar(
       '#FEF3C7',
       '#D97706',
@@ -96,8 +96,8 @@ export const CHARACTER_INFO: Record<
     accent: '#D97706',
   },
   RAMESH: {
-    name: 'Ramesh Kaka',
-    role: 'Campus Canteen Legend',
+    name: 'Ramesh Uncle',
+    role: 'Night Canteen',
     portrait: svgAvatar(
       '#ECFDF5',
       '#10B981',
@@ -109,8 +109,8 @@ export const CHARACTER_INFO: Record<
     accent: '#059669',
   },
   MEERA: {
-    name: 'Meera',
-    role: "Priya's Roommate · Wingwoman",
+    name: 'Meera Krishnan',
+    role: '2nd Year CSE',
     portrait: svgAvatar(
       '#F0FDFA',
       '#0D9488',
@@ -122,8 +122,8 @@ export const CHARACTER_INFO: Record<
     accent: '#0D9488',
   },
   BAHADUR: {
-    name: 'Bahadur Ji',
-    role: 'Hostel Gate Guard',
+    name: 'Bahadur Singh',
+    role: 'Main Gate Security',
     portrait: svgAvatar(
       '#EFF6FF',
       '#1E3A8A',
@@ -135,8 +135,8 @@ export const CHARACTER_INFO: Record<
     accent: '#1E40AF',
   },
   GOLU: {
-    name: 'Golu',
-    role: "Kabir's Crony · Ragging Gang",
+    name: 'Raghav',
+    role: '3rd Year Civil',
     portrait: svgAvatar(
       '#FEF2F2',
       '#B91C1C',
@@ -148,8 +148,8 @@ export const CHARACTER_INFO: Record<
     accent: '#B91C1C',
   },
   DIDI: {
-    name: 'Library Didi',
-    role: 'Keeper of All Hostel Gossip',
+    name: "Sunita Ma'am",
+    role: 'Central Library',
     portrait: svgAvatar(
       '#FAF5FF',
       '#7C3AED',
@@ -161,10 +161,10 @@ export const CHARACTER_INFO: Record<
     accent: '#7C3AED',
   },
   SYSTEM: {
-    name: 'Room 304 · Notice',
-    role: 'Campus Alert',
-    portrait: '/assets/portraits/rohan.jpg',
+    name: 'Narrator',
+    role: 'Campus Chronicle',
+    portrait: '',
     voice: 'UPI',
-    accent: '#F59E0B',
+    accent: '#B45309',
   },
 };

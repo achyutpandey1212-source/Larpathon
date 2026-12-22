@@ -1,28 +1,28 @@
 import type { DialogueSequence, MapId, StoryFlags } from './types.ts';
 
-// Complete 5-Chapter Story Script (questStep 0 → 20) from docs/08-STORY-BIBLE.md
+// Complete 5-Chapter Story Script (questStep 0 → 19) aligned with docs/08-STORY-BIBLE.md
 
 export const QUEST_OBJECTIVES: Record<number, { chapter: 0 | 1 | 2 | 3 | 4 | 5; day: number; title: string; text: string }> = {
-  0: { chapter: 0, day: 1, title: 'Prologue · ₹100 Ki Raat', text: 'Interact with Electric Kettle in Room 304 (Space / Click)' },
-  1: { chapter: 1, day: 2, title: 'Ch 1 · The Kettle Cartel', text: 'Walk south to Campus Quad — help Chotu!' },
-  2: { chapter: 1, day: 4, title: 'Ch 1 · The Kettle Cartel', text: 'Go east to Canteen — meet Priya & Meera!' },
-  3: { chapter: 1, day: 6, title: 'Ch 1 · The Kettle Cartel', text: 'Return to Room 304 — run the Kettle night hustle!' },
-  4: { chapter: 2, day: 8, title: 'Ch 2 · Lab Files & Lies', text: 'Talk to Chotu in Room 304 about Xerox orders.' },
-  5: { chapter: 2, day: 10, title: 'Ch 2 · Lab Files & Lies', text: 'SHUKLA JI IS AT YOUR DOOR! Talk to him!' },
-  6: { chapter: 2, day: 12, title: 'Ch 2 · Lab Files & Lies', text: 'Go west from Quad to ECE Lab — find Priya!' },
-  7: { chapter: 2, day: 13, title: 'Ch 2 · Lab Files & Lies', text: 'Visit Ramesh Kaka at the Canteen for a delivery deal.' },
-  8: { chapter: 3, day: 15, title: 'Ch 3 · 75% or Bust', text: '2:40 AM EMERGENCY! Choose Terrace (Bunty) OR ECE Lab (Priya)!' },
-  9: { chapter: 3, day: 17, title: 'Ch 3 · 75% or Bust', text: 'Check the ECE Lab for Prof. Chaturvedi’s Viva!' },
-  10: { chapter: 3, day: 19, title: 'Ch 3 · 75% or Bust', text: 'Talk to Meera in the Canteen — Priya is upset!' },
-  11: { chapter: 4, day: 21, title: 'Ch 4 · The Betrayal', text: 'Find 3 clues: Bahadur (Quad), Didi (Quad), Ramesh (Canteen).' },
-  12: { chapter: 4, day: 23, title: 'Ch 4 · The Betrayal', text: 'Confront Chotu in Room 304.' },
-  13: { chapter: 4, day: 24, title: 'Ch 4 · The Betrayal', text: 'Incoming call from Papa Ji — check your phone!' },
-  14: { chapter: 4, day: 25, title: 'Ch 4 · The Betrayal', text: 'Go north from Quad to Auditorium — Code Clash Finals!' },
-  15: { chapter: 4, day: 26, title: 'Ch 4 · The Betrayal', text: 'Meet Priya in the rain outside the Canteen.' },
-  16: { chapter: 4, day: 26, title: 'Ch 4 · The Betrayal', text: 'Step outside to Room 304 — 48 hours left!' },
-  17: { chapter: 5, day: 28, title: 'Ch 5 · Shark Tank Campus', text: 'Talk to Shukla Ji inside Room 304!' },
-  18: { chapter: 5, day: 29, title: 'Ch 5 · Shark Tank Campus', text: 'Go to Auditorium — Kabir & his father are at the gate!' },
-  19: { chapter: 5, day: 30, title: 'Ch 5 · Shark Tank Campus', text: 'Step up to Vikram Rao on stage — Final Pitch!' },
+  0: { chapter: 0, day: 1, title: 'Prologue · Thirty Days', text: 'Inspect the electric kettle in Room 304 (Space / Click)' },
+  1: { chapter: 1, day: 2, title: 'Ch 1 · First Principles', text: 'Head south to the Campus Quad — Aman is cornered' },
+  2: { chapter: 1, day: 4, title: 'Ch 1 · First Principles', text: 'Walk east to the Night Canteen to meet Priya & Meera' },
+  3: { chapter: 1, day: 6, title: 'Ch 1 · First Principles', text: 'Return to Room 304 — run a late-night kettle shift' },
+  4: { chapter: 2, day: 8, title: 'Ch 2 · Parallel Circuits', text: 'Speak with Aman in Room 304 about lab-file orders' },
+  5: { chapter: 2, day: 10, title: 'Ch 2 · Parallel Circuits', text: 'Warden Shukla is at your door — face the inspection' },
+  6: { chapter: 2, day: 12, title: 'Ch 2 · Parallel Circuits', text: 'Go west from the Quad to the ECE Lab to meet Priya' },
+  7: { chapter: 2, day: 13, title: 'Ch 2 · Parallel Circuits', text: 'Talk to Ramesh Uncle at the Night Canteen' },
+  8: { chapter: 3, day: 15, title: 'Ch 3 · The Shortfall', text: '2:40 AM — choose Harsh on the Terrace or Priya in the ECE Lab' },
+  9: { chapter: 3, day: 17, title: 'Ch 3 · The Shortfall', text: 'Report to Prof. Chaturvedi in the ECE Lab for your viva' },
+  10: { chapter: 3, day: 19, title: 'Ch 3 · The Shortfall', text: 'Find Meera at the Night Canteen — something went wrong' },
+  11: { chapter: 4, day: 21, title: 'Ch 4 · Commit History', text: 'Check 3 leads: Bahadur Singh, Sunita Ma’am, and Ramesh Uncle' },
+  12: { chapter: 4, day: 23, title: 'Ch 4 · Commit History', text: 'Confront Aman back in Room 304' },
+  13: { chapter: 4, day: 24, title: 'Ch 4 · Commit History', text: 'Incoming call from Kanpur — answer your phone' },
+  14: { chapter: 4, day: 25, title: 'Ch 4 · Commit History', text: 'Head north from the Quad to the Auditorium for jury review' },
+  15: { chapter: 4, day: 26, title: 'Ch 4 · Commit History', text: 'Meet Priya outside the Night Canteen in the rain' },
+  16: { chapter: 4, day: 26, title: 'Ch 4 · Commit History', text: 'Return to Room 304 — forty-eight hours remain' },
+  17: { chapter: 5, day: 28, title: 'Ch 5 · Batch of ’96', text: 'Speak with Warden Shukla inside Room 304' },
+  18: { chapter: 5, day: 29, title: 'Ch 5 · Batch of ’96', text: 'Go to the Auditorium — Kabir is outside the doors' },
+  19: { chapter: 5, day: 30, title: 'Ch 5 · Batch of ’96', text: 'Take the stage — Founders’ Conclave pitch with Vikram Rao' },
 };
 
 export interface ChapterPreset {
@@ -42,72 +42,72 @@ export interface ChapterPreset {
 export const CHAPTER_PRESETS: ChapterPreset[] = [
   { id: 'PRO', label: 'Prologue', questStep: 0, map: 'ROOM_304', tx: 9, ty: 5, feeFund: 100, attendance: 82, priyaBond: 20, chotuTrust: 40 },
   { id: 'CH1', label: 'Ch 1 · Quad', questStep: 1, map: 'CAMPUS_QUAD', tx: 9, ty: 9, feeFund: 2600, attendance: 80, priyaBond: 25, chotuTrust: 45 },
-  { id: 'CH2', label: 'Ch 2 · Raid', questStep: 5, map: 'ROOM_304', tx: 9, ty: 5, feeFund: 8500, attendance: 78, priyaBond: 42, chotuTrust: 65, flags: { fixedPriyaFree: true } },
+  { id: 'CH2', label: 'Ch 2 · Inspection', questStep: 5, map: 'ROOM_304', tx: 9, ty: 5, feeFund: 8500, attendance: 78, priyaBond: 42, chotuTrust: 65, flags: { fixedPriyaFree: true } },
   { id: 'CH3', label: 'Ch 3 · 2:40 AM', questStep: 8, map: 'HOSTEL_CORRIDOR', tx: 10, ty: 5, feeFund: 16500, attendance: 68, priyaBond: 56, chotuTrust: 75, flags: { fixedPriyaFree: true, teamedWithPriya: true, kettleConfiscated: true, shuklaRespect: true } },
-  { id: 'CH4', label: 'Ch 4 · Betrayal', questStep: 12, map: 'ROOM_304', tx: 9, ty: 6, feeFund: 26000, attendance: 80, priyaBond: 62, chotuTrust: 60, flags: { fixedPriyaFree: true, teamedWithPriya: true, savedBunty: true, shuklaRespect: true, honestViva: true, cluesFound: ['bahadur', 'didi', 'ramesh'] } },
+  { id: 'CH4', label: 'Ch 4 · Confrontation', questStep: 12, map: 'ROOM_304', tx: 9, ty: 6, feeFund: 26000, attendance: 80, priyaBond: 62, chotuTrust: 60, flags: { fixedPriyaFree: true, teamedWithPriya: true, savedBunty: true, shuklaRespect: true, honestViva: true, cluesFound: ['bahadur', 'didi', 'ramesh'] } },
   { id: 'CH5', label: 'Ch 5 · Finale', questStep: 17, map: 'ROOM_304', tx: 9, ty: 5, feeFund: 38000, attendance: 84, priyaBond: 86, chotuTrust: 90, flags: { fixedPriyaFree: true, teamedWithPriya: true, savedBunty: true, shuklaRespect: true, honestViva: true, forgaveChotu: true, toldPapaTruth: true, priyaCofounder: true, cluesFound: ['bahadur', 'didi', 'ramesh'] } },
 ];
 
 export const PROLOGUE_INTRO: DialogueSequence = {
   id: 'prologue_intro',
   lines: [
-    { speaker: 'SYSTEM', text: '1:47 AM · ROOM 304. Your phone vibrates sharply against the steel desk.', emotion: '!' },
-    { speaker: 'SYSTEM', text: 'ERP NOTICE: Semester fee ₹48,000 due in 30 days — or your name will be struck off.' },
-    { speaker: 'DAD', text: 'Beta… Kanpur mein baarish ne dukaan dubo di. Fees mein thoda time lagega, maaf kar dena.', emotion: '💧' },
-    { speaker: 'ROHAN', text: 'Papa, aap bilkul tension mat lo! Mujhe college se scholarship mil gayi hai. Sab theek hai!' },
-    { speaker: 'SYSTEM', text: 'Call ended. UPI Balance: ₹100. Electric kettle hidden under the bed. Knock-knock!' },
-    { speaker: 'CHOTU', text: 'Bhaiya… Maggi hai kya? Mess mein aaj phir paani wali lauki thi!', emotion: '?' },
-    { speaker: 'ROHAN', text: '30 din… ₹48,000. Chal, Jugaad Inc. kholte hain. Walk to the Kettle & press Space!', emotion: '★' },
+    { speaker: 'SYSTEM', text: '1:47 AM · Block B, Room 304. A phone vibrates flat against a steel desk.' },
+    { speaker: 'SYSTEM', text: 'ERP Notice: Tuition balance ₹48,000 due in 30 days. Unpaid accounts will be deregistered.' },
+    { speaker: 'DAD', text: 'The rain flooded the lower shelf at the shop, Rohan. I might need a few extra weeks for the fee. I am sorry.' },
+    { speaker: 'ROHAN', text: 'Don’t worry about it, Papa. The department approved a partial waiver this morning. You focus on drying out the stock.' },
+    { speaker: 'SYSTEM', text: 'Call ended. UPI balance: ₹100. Beneath the bunk sits a borrowed electric kettle. Two soft knocks on the door.' },
+    { speaker: 'CHOTU', text: 'Rohan bhaiya? Is the kettle plugged in? Half the corridor skipped mess dinner again.' },
+    { speaker: 'ROHAN', text: 'Thirty days to find forty-eight thousand. Give me ten minutes — I’ll put the water on.' },
   ],
 };
 
 export const PAPA_CHETAK_CALL: DialogueSequence = {
   id: 'papa_chetak',
-  title: 'Incoming Call · Papa Ji',
+  title: 'Incoming Call · Kanpur',
   lines: [
-    { speaker: 'DAD', text: 'Beta! ₹6,000 bheje hain UPI pe. Time pe kharcha nikaal lena.', emotion: '★' },
-    { speaker: 'ROHAN', text: 'Papa… itne paise kahan se aaye? Dukaan toh baarish mein…' },
-    { speaker: 'DAD', text: 'Woh purani Bajaj Chetak thi na? Padh liya maine — padosi Sharma ne le li. Tu bas khush reh, beta.', emotion: '💧' },
-    { speaker: 'ROHAN', text: '(My throat went completely tight. He sold his scooter for a lie I never told him…)' },
+    { speaker: 'DAD', text: 'I transferred ₹6,000 just now. Check if it came through — keep some aside for proper meals.' },
+    { speaker: 'ROHAN', text: 'Papa, where did six thousand come from? You told me the shop was closed all week.' },
+    { speaker: 'DAD', text: 'Sharma next door had been asking about the old Bajaj Chetak for months. It was only collecting dust in the alley.' },
+    { speaker: 'ROHAN', text: '(I stood by the window without speaking. He sold his scooter to protect me from a lie I told him.)' },
   ],
   choices: {
-    prompt: 'What do you tell Papa Ji right now?',
+    prompt: 'What do you tell your father right now?',
     options: [
       {
         choiceId: 'C5',
         side: 'A',
-        label: 'Tell Papa the WHOLE truth',
-        sublabel: 'Confess ₹48,000 fee + Gain Papa’s Blessing',
-        unchosenLabel: 'Keep lying ("Sab theek hai")',
-        alternateHint: 'What if you kept hiding the ₹48,000 struggle from Papa Ji?',
-        outcomeLine: 'You finally told Papa the truth. He didn’t scold you — he gave you his blessing.',
+        label: 'Tell him the full truth',
+        sublabel: 'Confess the ₹48,000 shortfall · +Papa’s Blessing',
+        unchosenLabel: 'Keep quiet ("Everything is fine")',
+        alternateHint: 'What if you had kept hiding the fee shortfall from him?',
+        outcomeLine: 'You told your father everything. For the first time in weeks, the silence felt honest.',
         effects: {
           feeDelta: 6000,
           addItem: 'papas_blessing',
           setFlags: { toldPapaTruth: true },
         },
         followUp: [
-          { speaker: 'ROHAN', text: 'Papa… mujhe koi scholarship nahi mili. ₹48,000 bache hain… main darr gaya tha.' },
-          { speaker: 'DAD', text: 'Pagal ladke… itna bada bojh akele kyun uthaya? Papa zinda hai na! Milke ladenge.', emotion: '❤' },
-          { speaker: 'SYSTEM', text: 'Received special item: PAPA’S BLESSING (Full Resolve heal in battle)!' },
+          { speaker: 'ROHAN', text: 'Papa, there is no waiver. I still owe ₹48,000. I didn’t know how to tell you after the flood.' },
+          { speaker: 'DAD', text: 'Why did you think you had to carry that alone? Listen to me — we will work this out together. Call me every night.' },
+          { speaker: 'SYSTEM', text: 'Item received: Papa’s Blessing (restores full Resolve in a confrontation).' },
         ],
         afterAction: { type: 'ADVANCE_QUEST', to: 14 },
       },
       {
         choiceId: 'C5',
         side: 'B',
-        label: 'Keep hiding it ("Sab theek hai")',
-        sublabel: '+₹6,000 · Keep carrying it solo',
-        unchosenLabel: 'Tell Papa the WHOLE truth',
-        alternateHint: 'What if you had finally trusted Papa Ji with the truth?',
-        outcomeLine: 'You kept the lie alive. The weight in Room 304 grew heavier.',
+        label: 'Keep quiet ("Everything is fine")',
+        sublabel: '+₹6,000 · Carry the secret alone',
+        unchosenLabel: 'Tell him the full truth',
+        alternateHint: 'What if you had trusted your father with the truth?',
+        outcomeLine: 'You thanked him and let the lie stay standing.',
         effects: {
           feeDelta: 6000,
           setFlags: { toldPapaTruth: false },
         },
         followUp: [
-          { speaker: 'ROHAN', text: 'Thank you Papa… main sab sambhaal lunga. Tension mat lo.' },
-          { speaker: 'DAD', text: 'Haan beta… par tu apni Maa pe gaya hai, kuch batata nahi. Dhyaan rakhna.' },
+          { speaker: 'ROHAN', text: 'Thank you, Papa. I’ll manage everything from here. Tell Maa not to stay up.' },
+          { speaker: 'DAD', text: 'All right, beta. Just remember you sound exactly like your mother when you’re hiding something.' },
         ],
         afterAction: { type: 'ADVANCE_QUEST', to: 14 },
       },
@@ -121,15 +121,15 @@ export function getNpcDialogue(
   flags: StoryFlags,
   aiNote: string | null
 ): DialogueSequence | null {
-  // === PROLOGUE / CH 1 ===
+  // === CH 1: QUAD & CANTEEN ===
   if ((npcId === 'golu_quad' || npcId === 'chotu_quad' || npcId === 'kabir_quad') && quest === 1) {
     return {
       id: 'quad_ragging',
       lines: [
-        { speaker: 'GOLU', text: 'Oye chashmish! 50 pushups maar aur "Kajra Re" gaake dikha!', emotion: '!' },
-        { speaker: 'CHOTU', text: 'Bhaiya… please… mere pair kaamp rahe hain…', emotion: '💧' },
-        { speaker: 'KABIR', text: 'Chill kar, Room 304. Tere jaise gareeb logon ka yahan koi kaam nahi.' },
-        { speaker: 'ROHAN', text: 'Chhod de use, Kabir. Apne size ke bande se lad!' },
+        { speaker: 'GOLU', text: 'Three lab records by morning, fresher. Neat handwriting — no smudged diagrams.' },
+        { speaker: 'CHOTU', text: 'I have my own drawing sheet left, Raghav bhaiya. Please, I only got back at midnight.' },
+        { speaker: 'KABIR', text: 'Leave it, Rohan. You don’t need a fight in the quad on top of everything else.' },
+        { speaker: 'ROHAN', text: 'Then tell your friend to hand back his notebook and walk away, Kabir.' },
       ],
       onComplete: { type: 'START_SHOWDOWN', id: 'GOLU_RAGGING' },
     };
@@ -139,40 +139,40 @@ export function getNpcDialogue(
     return {
       id: 'canteen_meetcute',
       lines: [
-        { speaker: 'PRIYA', text: 'Oh! Watch out—!', emotion: '!' },
-        { speaker: 'SYSTEM', text: '*SPLASH!* Hot cutting chai pours right across Rohan’s hand-drawn circuit diagram.' },
-        { speaker: 'PRIYA', text: 'Oops… sorry! Waise your op-amp feedback loop was backwards anyway.', emotion: '?' },
-        { speaker: 'MEERA', text: 'Oho! Smooth entry, Priya. Also… her Arduino just died before tomorrow’s lab.', emotion: '❤' },
+        { speaker: 'PRIYA', text: 'Watch your elbow —' },
+        { speaker: 'SYSTEM', text: 'Half a steel tumbler of cutting chai spills cleanly over Rohan’s op-amp schematic.' },
+        { speaker: 'PRIYA', text: 'Oh, I’m genuinely sorry. Though if it helps, your feedback resistor was on the wrong pin anyway.' },
+        { speaker: 'MEERA', text: 'Smooth recovery, Priya. Since you ruined his drawing, maybe ask him why her Arduino smells like burnt toast.' },
       ],
       choices: {
-        prompt: 'Priya’s Arduino board is smoking slightly. Your move?',
+        prompt: 'Priya’s microcontroller board has a shorted voltage regulator. Your call?',
         options: [
           {
             choiceId: 'C1',
             side: 'A',
-            label: 'Fix Priya’s Arduino for FREE',
-            sublabel: '+18% Priya ❤ · Builds real trust',
-            unchosenLabel: 'Charge ₹500 ("Business is business")',
-            alternateHint: 'What if you had charged Priya like a cold hustler?',
-            outcomeLine: 'You soldered her board cleanly under the canteen fan. Priya couldn’t stop smiling.',
+            label: 'Solder it for free',
+            sublabel: '+18% Priya · Builds real trust',
+            unchosenLabel: 'Charge ₹500 for parts and labor',
+            alternateHint: 'What if you had treated it strictly as a paid repair?',
+            outcomeLine: 'You replaced the regulator under the canteen fan. Priya stayed to talk.',
             effects: { priyaDelta: 18, setFlags: { fixedPriyaFree: true } },
             followUp: [
-              { speaker: 'PRIYA', text: 'Whoa… 40 seconds! Free mein kyun kiya? Tum jaise log ab kam milte hain, Rohan.', emotion: '❤' },
-              { speaker: 'ROHAN', text: 'Bas chai ki keemat samajh lo. Milte hain!' },
+              { speaker: 'PRIYA', text: 'Five minutes and you didn’t even charge me for the regulator. Why?' },
+              { speaker: 'ROHAN', text: 'Call it fair trade for pointing out the resistor mistake. Buy me a tea next time.' },
             ],
             afterAction: { type: 'ADVANCE_QUEST', to: 3 },
           },
           {
             choiceId: 'C1',
             side: 'B',
-            label: 'Charge ₹500 ("Business first")',
-            sublabel: '+₹1,500 Fee Fund · Priya intrigued',
-            unchosenLabel: 'Fix Priya’s Arduino for FREE',
-            alternateHint: 'What if you had fixed Priya’s Arduino out of kindness?',
-            outcomeLine: 'You fixed it cleanly and pocketed cash. Priya raised an eyebrow and smiled.',
+            label: 'Charge ₹500 for parts and labor',
+            sublabel: '+₹1,500 Fee Fund · Keeps it professional',
+            unchosenLabel: 'Solder it for free',
+            alternateHint: 'What if you had repaired her board without charging?',
+            outcomeLine: 'You repaired it cleanly and quoted a fair rate. Priya respected the honesty.',
             effects: { feeDelta: 1500, priyaDelta: 5, setFlags: { fixedPriyaFree: false } },
             followUp: [
-              { speaker: 'PRIYA', text: 'Cold, Verma! Par skill real hai. Fair deal — rakh lo paise.' },
+              { speaker: 'PRIYA', text: 'Blunt, Verma. Still cheaper than the electronics market — I’ll send it on UPI.' },
             ],
             afterAction: { type: 'ADVANCE_QUEST', to: 3 },
           },
@@ -181,15 +181,15 @@ export function getNpcDialogue(
     };
   }
 
-  // === CH 2 ===
+  // === CH 2: INSPECTION & CONCLAVE ===
   if (npcId === 'chotu_room' && quest === 4) {
     return {
       id: 'chotu_xerox',
       lines: [
-        { speaker: 'CHOTU', text: 'Bhaiya! 1st year group mein 30 log Xerox lab-file maang rahe hain!', emotion: '★' },
-        { speaker: 'CHOTU', text: 'Kabir ke "Malhotra Notes" ka dhandha aadha reh gaya! Woh bahut gussa hai!' },
-        { speaker: 'ROHAN', text: 'Easy paisa! Par wait… darwaaze ke neeche yeh slip kisne daali?' },
-        { speaker: 'SYSTEM', text: 'NOTICE: "Room 304 — Surprise Inspection. — Warden Shukla Ji."' },
+        { speaker: 'CHOTU', text: 'Thirty-two students from first year asked for printed lab manuals tonight. That’s real money, Rohan bhaiya.' },
+        { speaker: 'CHOTU', text: 'Kabir’s notes stall only sold nine copies this week. He wasn’t happy when he saw the list.' },
+        { speaker: 'ROHAN', text: 'Fair competition is not a crime. Wait — someone slid a slip under our door.' },
+        { speaker: 'SYSTEM', text: 'Slip: "Block B, Room 304 — Appliance inspection tonight. — R.K. Shukla, Chief Warden."' },
       ],
       onComplete: { type: 'ADVANCE_QUEST', to: 5 },
     };
@@ -199,8 +199,8 @@ export function getNpcDialogue(
     return {
       id: 'shukla_confront',
       lines: [
-        { speaker: 'SHUKLA', text: 'KHOLO DARWAAZA! Written complaint aayi hai ki Room 304 mein illegal canteen chal rahi hai!', emotion: '!' },
-        { speaker: 'ROHAN', text: '(Kabir ne complaint daal di… ab bas Shukla Ji ko handle karna padega!)' },
+        { speaker: 'SHUKLA', text: 'Open up, Verma. A signed complaint reached my desk about unauthorized cooking and a hostel printing racket.' },
+        { speaker: 'ROHAN', text: '(Kabir put it in writing. No point scrambling now — I have to face the warden cleanly.)' },
       ],
       onComplete: { type: 'START_SHOWDOWN', id: 'SHUKLA_RAID' },
     };
@@ -210,38 +210,38 @@ export function getNpcDialogue(
     return {
       id: 'lab_hackathon_invite',
       lines: [
-        { speaker: 'PRIYA', text: 'Rohan! Heard about your kettle… sorry. Wait — Campus Code Clash aa raha hai. ₹1,00,000 prize!', emotion: '★' },
-        { speaker: 'PRIYA', text: 'Mere parents ne US Master’s ka loan le liya hai. Par mujhe India mein apna product banana hai. Partner banoge?' },
-        { speaker: 'SYSTEM', text: 'PHONE BUZZ — KABIR: "Join my team instead. ₹10,000 cash right now. Forget Priya."' },
+        { speaker: 'PRIYA', text: 'I heard about the inspection. I’m sorry, Rohan — I know what that kettle meant to your budget.' },
+        { speaker: 'PRIYA', text: 'The Founders’ Conclave prize pool is one lakh this year. My parents took a loan for my US applications, but I want to test this build here first. Will you partner with me?' },
+        { speaker: 'SYSTEM', text: 'Message from Kabir: "Need a hardware guy for my deck. ₹10,000 upfront tonight. Forget Priya’s half-finished sensor."' },
       ],
       choices: {
-        prompt: 'Whose team do you join for Campus Code Clash?',
+        prompt: 'Who do you partner with for the Founders’ Conclave?',
         options: [
           {
             choiceId: 'C2',
             side: 'A',
-            label: 'Team up with Priya',
-            sublabel: '+22% Priya ❤ · Romance & Innovation Route',
-            unchosenLabel: "Take Kabir's ₹10,000 buyout",
-            alternateHint: 'What if you had taken Kabir’s easy ₹10,000 cash?',
-            outcomeLine: 'You chose Priya’s dream over Kabir’s paycheck. Something clicked between you two.',
+            label: 'Partner with Priya',
+            sublabel: '+22% Priya · Build the prototype together',
+            unchosenLabel: 'Accept Kabir’s ₹10,000 offer',
+            alternateHint: 'What if you had taken Kabir’s guaranteed cash instead?',
+            outcomeLine: 'You turned down Kabir’s check and stayed at the bench with Priya.',
             effects: { priyaDelta: 22, setFlags: { teamedWithPriya: true } },
             followUp: [
-              { speaker: 'PRIYA', text: 'I knew you’d say yes. Chalo — college hila dete hain!', emotion: '❤' },
+              { speaker: 'PRIYA', text: 'Good. Then let’s stop talking about the prize and make the firmware stop rebooting.' },
             ],
             afterAction: { type: 'ADVANCE_QUEST', to: 7 },
           },
           {
             choiceId: 'C2',
             side: 'B',
-            label: "Take Kabir's ₹10,000 buyout",
+            label: 'Accept Kabir’s ₹10,000 offer',
             sublabel: '+₹10,000 Fee Fund · -18% Priya',
-            unchosenLabel: 'Team up with Priya',
-            alternateHint: 'What if you had chosen Priya instead of Kabir’s money?',
-            outcomeLine: 'The ₹10,000 hit your UPI instantly — and Priya’s smile vanished.',
+            unchosenLabel: 'Partner with Priya',
+            alternateHint: 'What if you had built the prototype with Priya?',
+            outcomeLine: 'The transfer cleared immediately. Priya went back to her breadboard without looking up.',
             effects: { feeDelta: 10000, priyaDelta: -18, setFlags: { teamedWithPriya: false } },
             followUp: [
-              { speaker: 'PRIYA', text: '…Oh. So it really is only about money for you. Good luck, Rohan.', emotion: '💧' },
+              { speaker: 'PRIYA', text: 'I understand you need the money, Rohan. Just don’t ask me to pretend it didn’t sting.' },
             ],
             afterAction: { type: 'ADVANCE_QUEST', to: 7 },
           },
@@ -254,43 +254,43 @@ export function getNpcDialogue(
     return {
       id: 'ramesh_deal',
       lines: [
-        { speaker: 'RAMESH', text: 'Arey Rohan! Kettle chala gaya toh kya hua — raat ko meri chai deliver kar, 40% tera!', emotion: '★' },
-        { speaker: 'SYSTEM', text: 'Earned ₹4,000 advance! SMS: "Attendance: 68%! Detention Review tomorrow!"' },
-        { speaker: 'CHOTU', text: '2:40 AM PHONE CALL: Bhaiya… Bunty Bhaiya terrace pe akele baithe hain. Kuch theek nahi lag raha!', emotion: '!' },
-        { speaker: 'PRIYA', text: 'TEXT: "Lab mein aa jao please… demo crash ho raha hai, darr lag raha hai 😭"', emotion: '❤' },
+        { speaker: 'RAMESH', text: 'I heard the warden took your kettle. Run hostel deliveries for my night counter — forty percent margin, settled every Sunday.' },
+        { speaker: 'SYSTEM', text: 'Advance received: ₹4,000. Academic Alert: Attendance at 68% — departmental viva scheduled.' },
+        { speaker: 'CHOTU', text: 'Call (2:40 AM): Rohan bhaiya, Harsh Gill is sitting on the terrace parapet by himself. He hasn’t answered anyone since the placement list came out.' },
+        { speaker: 'PRIYA', text: 'Message (2:40 AM): "The demo crashed before submission and the lab is empty. Can you come down for twenty minutes?"' },
       ],
       choices: {
-        prompt: '2:40 AM — Two people need you RIGHT NOW. Where do you go?',
+        prompt: '2:40 AM. Two people need you at the same time. Where do you go?',
         options: [
           {
             choiceId: 'C3',
             side: 'A',
-            label: 'Run to Terrace for Bunty Bhaiya',
-            sublabel: 'Save a friend · Hostel Karma',
-            unchosenLabel: 'Go to ECE Lab for Priya',
-            alternateHint: 'What if you had spent that late night alone in the ECE Lab with Priya?',
-            outcomeLine: 'You sat beside Bunty under the stars. Some victories aren’t measured in rupees.',
+            label: 'Go to the Terrace for Harsh',
+            sublabel: 'Check on your senior · Hostel bond',
+            unchosenLabel: 'Go to the ECE Lab for Priya',
+            alternateHint: 'What if you had spent that night helping Priya in the lab?',
+            outcomeLine: 'You stayed on the terrace until dawn. Some things matter more than a demo deadline.',
             effects: { feeDelta: 4000, setFlags: { savedBunty: true } },
             followUp: [
-              { speaker: 'BUNTY', text: '11 interviews rejected, Rohan. Ghar mein loan hai… laga sab khatam ho gaya.', emotion: '💧' },
-              { speaker: 'ROHAN', text: 'Main hoon na, Bhaiya. Chai piyo — subah phir ladenge.' },
-              { speaker: 'BUNTY', text: 'Tu bhi sab akele mat utha, Rohan. Ek din poora hostel tere peeche khada hoga.', emotion: '❤' },
+              { speaker: 'BUNTY', text: 'Eleven rejections, Rohan. Everyone at home thinks fourth year means a guarantee. I didn’t know who to call.' },
+              { speaker: 'ROHAN', text: 'You call downstairs. Drink your tea — we’ll rework your resume after sunrise.' },
+              { speaker: 'BUNTY', text: 'Stop trying to handle your own mess silently too, Verma. People remember who showed up.' },
             ],
             afterAction: { type: 'WARP', map: 'TERRACE', tx: 9, ty: 5, dir: 'up' },
           },
           {
             choiceId: 'C3',
             side: 'B',
-            label: 'Run to ECE Lab for Priya',
-            sublabel: '+26% Priya ❤ · Dramatic romance scene',
-            unchosenLabel: 'Run to Terrace for Bunty Bhaiya',
-            alternateHint: 'What if you had checked on Bunty Bhaiya on the terrace?',
-            outcomeLine: 'Power cut in the lab, phone flashlights glowing, an unforgettable almost-kiss.',
+            label: 'Go to the ECE Lab for Priya',
+            sublabel: '+26% Priya · Late-night lab scene',
+            unchosenLabel: 'Go to the Terrace for Harsh',
+            alternateHint: 'What if you had gone upstairs to check on Harsh?',
+            outcomeLine: 'The campus grid tripped halfway through debugging. Only your phone light stayed on.',
             effects: { feeDelta: 4000, priyaDelta: 26, setFlags: { lateNightLabRomance: true } },
             followUp: [
-              { speaker: 'SYSTEM', text: '*CLICK!* Power cut. Only stars and the amber LED on the breadboard remain.' },
-              { speaker: 'PRIYA', text: 'Tumhare saath darr nahi lagta, Rohan…' },
-              { speaker: 'SYSTEM', text: 'Your fingers brush on the oscilloscope — then the lights snap back on!', emotion: '❤' },
+              { speaker: 'SYSTEM', text: 'The overhead tubes flicker out. Only the amber power LED hums across the workbench.' },
+              { speaker: 'PRIYA', text: 'I keep telling myself I’m fine doing this alone. Then you show up and I realize I was just tired.' },
+              { speaker: 'SYSTEM', text: 'Neither of you reached for the breaker when the lights returned.' },
             ],
             afterAction: { type: 'WARP', map: 'ECE_LAB', tx: 9, ty: 5, dir: 'up' },
           },
@@ -299,14 +299,14 @@ export function getNpcDialogue(
     };
   }
 
-  // === CH 3 ===
+  // === CH 3: VIVA & FALLOUT ===
   if ((npcId === 'chaturvedi_lab' || npcId === 'priya_lab') && (quest === 8 || quest === 9)) {
-    if (quest === 8) return null; // wait until C3 picks destination
+    if (quest === 8) return null;
     return {
       id: 'chaturvedi_viva',
       lines: [
-        { speaker: 'CHATURVEDI', text: 'Rohan Verma! 68% attendance! Ek chance deta hoon — SURPRISE VIVA!', emotion: '!' },
-        { speaker: 'ROHAN', text: '(Bluff karne ki galti mat karna… sach bolo!)' },
+        { speaker: 'CHATURVEDI', text: 'Sixty-eight percent attendance, Verma. One viva standing between you and a semester repeat. Sit down.' },
+        { speaker: 'ROHAN', text: '(Don’t improvise what I don’t know. Answer straight.)' },
       ],
       onComplete: { type: 'START_SHOWDOWN', id: 'CHATURVEDI_VIVA' },
     };
@@ -316,21 +316,21 @@ export function getNpcDialogue(
     return {
       id: 'betrayal_news',
       lines: [
-        { speaker: 'MEERA', text: 'Rohan… bura news hai. Prelim results aa gaye. Kabir’s team submitted PRIYA’S EXACT CODE.', emotion: '!' },
-        { speaker: 'MEERA', text: 'She cried in the washroom for an hour. Sab bol rahe hain tune code bech diya.' },
-        { speaker: 'ROHAN', text: 'Kya?! Mera laptop toh Room 304 mein hi tha! I’ll find the truth — talk to Bahadur, Didi, and Ramesh Kaka!' },
+        { speaker: 'MEERA', text: 'Rohan, stop looking at the notice board and listen. The prelim list went out — Kabir’s team submitted Priya’s exact firmware.' },
+        { speaker: 'MEERA', text: 'People are saying you traded her repository for cash. She locked herself inside the reading room.' },
+        { speaker: 'ROHAN', text: 'My laptop never left the desk in 304. Someone else had access — I need to talk to Bahadur Singh, Sunita Ma’am, and Ramesh Uncle.' },
       ],
       onComplete: { type: 'ADVANCE_QUEST', to: 11 },
     };
   }
 
-  // === CH 4: 3-CLUE INVESTIGATION ===
+  // === CH 4: INVESTIGATION ===
   if (npcId === 'bahadur_gate' && quest === 11 && !flags.cluesFound.includes('bahadur')) {
     return {
       id: 'clue_bahadur',
       lines: [
-        { speaker: 'BAHADUR', text: 'Rohan beta… raat 1 baje Chotu Kabir ke kamre ke bahar khada tha. Aankhein laal thi rone se.', emotion: '!' },
-        { speaker: 'SYSTEM', text: `CLUE ${flags.cluesFound.length + 1}/3 FOUND: Chotu visited Kabir at 1 AM.` },
+        { speaker: 'BAHADUR', text: 'Around one last night, Aman stood outside Kabir’s room. He looked like he hadn’t slept in two days.' },
+        { speaker: 'SYSTEM', text: `Lead ${flags.cluesFound.length + 1}/3 logged: Aman visited Kabir’s room at 1:00 AM.` },
       ],
       onComplete: { type: 'ADVANCE_QUEST', to: flags.cluesFound.length + 1 >= 3 ? 12 : 11 },
     };
@@ -340,8 +340,8 @@ export function getNpcDialogue(
     return {
       id: 'clue_didi',
       lines: [
-        { speaker: 'DIDI', text: 'Haan, Chotu kal ek blue pendrive borrow karke gaya tha. Haath kaamp rahe the uske.', emotion: '?' },
-        { speaker: 'SYSTEM', text: `CLUE ${flags.cluesFound.length + 1}/3 FOUND: Chotu borrowed a pendrive.` },
+        { speaker: 'DIDI', text: 'Aman borrowed a spare blue flash drive from the circulation desk yesterday evening. His hands were shaking when he signed the register.' },
+        { speaker: 'SYSTEM', text: `Lead ${flags.cluesFound.length + 1}/3 logged: Aman signed out a flash drive.` },
       ],
       onComplete: { type: 'ADVANCE_QUEST', to: flags.cluesFound.length + 1 >= 3 ? 12 : 11 },
     };
@@ -351,8 +351,8 @@ export function getNpcDialogue(
     return {
       id: 'clue_ramesh',
       lines: [
-        { speaker: 'RAMESH', text: 'Ajeeb baat hai beta — Kabir ne subah aake Chotu ka ₹3,000 canteen tab bina pooche clear kar diya!', emotion: '!' },
-        { speaker: 'SYSTEM', text: `CLUE ${flags.cluesFound.length + 1}/3 FOUND: Kabir bought off Chotu’s debt!` },
+        { speaker: 'RAMESH', text: 'Something felt off this morning. Kabir walked up and cleared Aman’s ₹3,000 canteen tab without saying why.' },
+        { speaker: 'SYSTEM', text: `Lead ${flags.cluesFound.length + 1}/3 logged: Kabir paid off Aman’s canteen debt.` },
       ],
       onComplete: { type: 'ADVANCE_QUEST', to: flags.cluesFound.length + 1 >= 3 ? 12 : 11 },
     };
@@ -362,38 +362,38 @@ export function getNpcDialogue(
     return {
       id: 'chotu_confront',
       lines: [
-        { speaker: 'CHOTU', text: 'Bhaiya… please maar lo mujhe… Maa Patna ke hospital mein thi… ₹30,000 chahiye the…', emotion: '💧' },
-        { speaker: 'CHOTU', text: 'Kabir ne bill bhar diya — badle mein Priya didi ka code maanga. Main majboor tha bhaiya…', emotion: '💧' },
+        { speaker: 'CHOTU', text: 'My mother was admitted in Patna on Tuesday, bhaiya. The hospital asked for ₹30,000 by morning.' },
+        { speaker: 'CHOTU', text: 'Kabir wired it in ten minutes and asked for Priya’s build folder. I know what I cost you. I had no one else to ask.' },
       ],
       choices: {
-        prompt: 'Chotu betrayed your trust to save his mother. What do you do?',
+        prompt: 'Aman handed over Priya’s code to pay his mother’s hospital bill.',
         options: [
           {
             choiceId: 'C4',
             side: 'A',
-            label: 'Forgive Chotu & fight together',
-            sublabel: 'Unlocks Chotu Witness move in Finals!',
-            unchosenLabel: 'Throw Chotu out of Room 304',
-            alternateHint: 'What if you had kicked Chotu out without forgiving him?',
-            outcomeLine: 'You hugged your broken little brother. Tomorrow you both face Kabir.',
+            label: 'Forgive Aman and face the jury together',
+            sublabel: 'Unlocks Aman’s testimony in the jury review',
+            unchosenLabel: 'Tell him to move out of Room 304',
+            alternateHint: 'What if you had cut ties with Aman immediately?',
+            outcomeLine: 'You chose to remember who Aman is, not only the worst mistake he made.',
             effects: { chotuTrustDelta: 35, setFlags: { forgaveChotu: true } },
             followUp: [
-              { speaker: 'ROHAN', text: 'Maa theek hai na? Tu chhota bhai hai mera. Galat hua — par kal stage pe sach bolke theek karenge.' },
-              { speaker: 'CHOTU', text: 'Bhaiya… main sach bolunga. Chahe jo ho!', emotion: '★' },
+              { speaker: 'ROHAN', text: 'Is your mother stable? Sit down. You shouldn’t have done it — and tomorrow you are going to fix it on the record.' },
+              { speaker: 'CHOTU', text: 'She’s out of the ICU. I’ll stand beside you in front of the whole jury, bhaiya.' },
             ],
             afterAction: { type: 'ADVANCE_QUEST', to: 13 },
           },
           {
             choiceId: 'C4',
             side: 'B',
-            label: 'Throw Chotu out of Room 304',
-            sublabel: 'Walk into Finals alone',
-            unchosenLabel: 'Forgive Chotu & fight together',
-            alternateHint: 'What if you had forgiven Chotu for his mother’s sake?',
-            outcomeLine: 'Chotu grabbed his thin bag and walked into the dark corridor without a word.',
+            label: 'Tell him to move out of Room 304',
+            sublabel: 'Face the jury without him',
+            unchosenLabel: 'Forgive Aman and face the jury together',
+            alternateHint: 'What if you had stood by Aman and given him a chance to testify?',
+            outcomeLine: 'Aman packed his bag in silence and left the key on the desk.',
             effects: { chotuTrustDelta: -40, setFlags: { forgaveChotu: false } },
             followUp: [
-              { speaker: 'CHOTU', text: '…Samajh gaya bhaiya. Sorry.' },
+              { speaker: 'CHOTU', text: 'I understand. I won’t bother you again.' },
             ],
             afterAction: { type: 'ADVANCE_QUEST', to: 13 },
           },
@@ -406,7 +406,7 @@ export function getNpcDialogue(
     return {
       id: 'kabir_showdown_intro',
       lines: [
-        { speaker: 'KABIR', text: 'Aaj Finals hai, Verma. Poora auditorium dekh raha hai — chal prove kar!', emotion: '!' },
+        { speaker: 'KABIR', text: 'The jury is seated, Verma. If you have proof instead of hostel rumors, put it on the projector.' },
       ],
       onComplete: { type: 'START_SHOWDOWN', id: 'KABIR_CODE' },
     };
@@ -416,38 +416,38 @@ export function getNpcDialogue(
     return {
       id: 'canteen_rain_confession',
       lines: [
-        { speaker: 'SYSTEM', text: 'Monsoon rain pours over Ramesh Kaka’s awning. Two steaming cups rest on the wet bench.' },
-        { speaker: 'PRIYA', text: 'You could have told me about the ₹48,000 fees, Rohan. You don’t have to carry everything alone.', emotion: '❤' },
-        { speaker: 'PRIYA', text: 'My US offer letter expires tomorrow… tell me honestly. What do YOU want?' },
+        { speaker: 'SYSTEM', text: 'Heavy rain drums against the corrugated roof outside the night canteen. Two glasses sit untouched.' },
+        { speaker: 'PRIYA', text: 'You could have told me about the ₹48,000, Rohan. You act like letting someone help makes you weak.' },
+        { speaker: 'PRIYA', text: 'My admission deferral expires tomorrow morning. Tell me plainly what you want.' },
       ],
       choices: {
-        prompt: 'Outside the rainy canteen, Priya waits for your answer.',
+        prompt: 'Under the canteen awning, Priya waits for an honest answer.',
         options: [
           {
             choiceId: 'C6',
             side: 'A',
-            label: 'Ask her to co-found Jugaad Inc.',
-            sublabel: '+25% Priya ❤ · Build together in India!',
-            unchosenLabel: 'Tell her to chase her US dream',
-            alternateHint: 'What if you had let Priya take the US flight for her parents?',
-            outcomeLine: 'Under the rain, Priya grabbed your hand: "Partners — in everything."',
+            label: 'Ask her to stay and co-found',
+            sublabel: '+25% Priya · Build it together here',
+            unchosenLabel: 'Encourage her to take the US seat',
+            alternateHint: 'What if you had told her to take the flight?',
+            outcomeLine: 'She looked at you for a long moment, then smiled. "Alright, co-founder."',
             effects: { priyaDelta: 25, setFlags: { priyaCofounder: true } },
             followUp: [
-              { speaker: 'PRIYA', text: 'I’m staying, Rohan. Let’s win Shark Tank tomorrow and prove it right here!', emotion: '❤' },
+              { speaker: 'PRIYA', text: 'I’ll email the committee tonight. Tomorrow we pitch this properly — both our names on the deck.' },
             ],
             afterAction: { type: 'ADVANCE_QUEST', to: 17 },
           },
           {
             choiceId: 'C6',
             side: 'B',
-            label: 'Tell her to chase her US dream',
-            sublabel: 'Selfless love · Bittersweet path',
-            unchosenLabel: 'Ask her to co-found Jugaad Inc.',
-            alternateHint: 'What if you had asked Priya to stay and co-found with you?',
-            outcomeLine: 'She wiped a raindrop from your cheek. "I’ll always be rooting for Room 304."',
+            label: 'Encourage her to take the US seat',
+            sublabel: 'Step back for her future',
+            unchosenLabel: 'Ask her to stay and co-found',
+            alternateHint: 'What if you had asked her to stay and build with you?',
+            outcomeLine: 'Neither of you argued with the truth. "I’ll watch the livestream," she promised.',
             effects: { priyaDelta: 10, setFlags: { priyaCofounder: false } },
             followUp: [
-              { speaker: 'PRIYA', text: 'You always put everyone else first… win tomorrow for both of us, okay?', emotion: '💧' },
+              { speaker: 'PRIYA', text: 'You never ask for anything for yourself. Win tomorrow for both of us.' },
             ],
             afterAction: { type: 'ADVANCE_QUEST', to: 17 },
           },
@@ -456,17 +456,17 @@ export function getNpcDialogue(
     };
   }
 
-  // === CH 5: THE 1996 TWIST & FINALE ===
+  // === CH 5: BATCH OF '96 ===
   if (npcId === 'shukla_room' && quest === 17) {
     return {
       id: 'shukla_1996_twist',
       lines: [
-        { speaker: 'SHUKLA', text: 'Aaj koi raid nahi hai, beta. Apna saman wapas le lo.', emotion: '★' },
-        { speaker: 'SYSTEM', text: 'Shukla Ji sets your electric kettle on the desk — next to a faded 1996 Polaroid.' },
-        { speaker: 'SHUKLA', text: '1996. Room 304. Yeh main hoon — aur yeh mere junior chai partner: VIKRAM RAO.', emotion: '★' },
-        { speaker: 'SHUKLA', text: 'Jugaad Inc. ka pehla CEO main tha! Kettle maine isliye chhupaya tha taaki Kabir ki Dean complaint ke paas koi proof na bache!' },
-        { speaker: 'ROHAN', text: 'Sir… aapne poora semester humein bachaya?!', emotion: '❤' },
-        { speaker: 'SHUKLA', text: 'Ab jao Auditorium. Vikram ko yeh photo dikhana — aur jeet ke aana!' },
+        { speaker: 'SHUKLA', text: 'No inspection tonight, Verma. Put your kettle back where it belongs.' },
+        { speaker: 'SYSTEM', text: 'Warden Shukla sets the kettle down beside a creased Polaroid dated September 1996.' },
+        { speaker: 'SHUKLA', text: 'Room 304, twenty-eight years ago. That’s me by the window — and my junior partner, Vikram Rao.' },
+        { speaker: 'SHUKLA', text: 'I locked your kettle in my storeroom so Kabir’s formal complaint would have zero evidence when it reached the Dean.' },
+        { speaker: 'ROHAN', text: 'Sir — you protected us the whole semester?' },
+        { speaker: 'SHUKLA', text: 'Rules keep the building standing. Good people keep it worth living in. Show Vikram that photograph tomorrow.' },
       ],
       onComplete: { type: 'ADVANCE_QUEST', to: 18 },
     };
@@ -476,36 +476,36 @@ export function getNpcDialogue(
     return {
       id: 'kabir_father_scene',
       lines: [
-        { speaker: 'SYSTEM', text: 'At the Auditorium gate, Kabir’s father shouts on speaker: "Disqualified?! You’re a disgrace to my name!"' },
-        { speaker: 'KABIR', text: '…Sorry Dad. Yes Dad.', emotion: '💧' },
-        { speaker: 'ROHAN', text: '(For the first time, I didn’t see a villain. I saw someone terrified of letting his father down.)' },
+        { speaker: 'SYSTEM', text: 'Outside the auditorium doors, a harsh voice crackles from Kabir’s phone: "Disqualified? Do not bother coming home this weekend."' },
+        { speaker: 'KABIR', text: '…Yes, Dad. I understand.' },
+        { speaker: 'ROHAN', text: '(For the first time, he didn’t look arrogant. He just looked scared.)' },
       ],
       choices: {
-        prompt: 'Kabir stands alone outside the spotlight. Your move?',
+        prompt: 'Kabir stands alone outside the stage doors.',
         options: [
           {
             choiceId: 'C7',
             side: 'A',
-            label: 'Offer Kabir a spot on the team',
-            sublabel: 'True redemption · Unlocks Kabir pitch move!',
-            unchosenLabel: 'Walk past him into the spotlight',
-            alternateHint: 'What if you had walked past Kabir and left him behind?',
-            outcomeLine: 'Kabir stared in disbelief — and nodded with tears in his eyes.',
+            label: 'Offer Kabir a place on the team',
+            sublabel: 'Unlocks Kabir’s support in the final pitch',
+            unchosenLabel: 'Walk inside without speaking',
+            alternateHint: 'What if you had left Kabir outside the doors?',
+            outcomeLine: 'Kabir stared at you, caught off guard, and finally nodded.',
             effects: { setFlags: { redeemedKabir: true } },
             followUp: [
-              { speaker: 'ROHAN', text: 'Sales aur investor decks sambhaalega? Sab akele mat utha, Kabir.' },
-              { speaker: 'KABIR', text: '…Tu pagal hai, Verma. Par thank you.', emotion: '★' },
+              { speaker: 'ROHAN', text: 'Can you run distribution and unit numbers without taking shortcuts? We could use the help.' },
+              { speaker: 'KABIR', text: 'You’re more forgiving than I deserve, Verma. Give me the deck.' },
             ],
             afterAction: { type: 'ADVANCE_QUEST', to: 19 },
           },
           {
             choiceId: 'C7',
             side: 'B',
-            label: 'Walk past him into the spotlight',
-            sublabel: 'Let karma handle Kabir',
-            unchosenLabel: 'Offer Kabir a spot on the team',
-            alternateHint: 'What if you had offered Kabir one last chance?',
-            outcomeLine: 'You straightened your hoodie and stepped onto the Shark Tank stage.',
+            label: 'Walk inside without speaking',
+            sublabel: 'Proceed straight to the stage',
+            unchosenLabel: 'Offer Kabir a place on the team',
+            alternateHint: 'What if you had offered Kabir a second chance?',
+            outcomeLine: 'You stepped past the glass doors into the auditorium lights.',
             effects: { setFlags: { redeemedKabir: false } },
             afterAction: { type: 'ADVANCE_QUEST', to: 19 },
           },
@@ -518,17 +518,17 @@ export function getNpcDialogue(
     return {
       id: 'vikram_final_intro',
       lines: [
-        { speaker: 'INVESTOR', text: 'Welcome to Shark Tank Campus! ₹5,00,000 seed capital is on the table. Show me Room 304!', emotion: '★' },
+        { speaker: 'INVESTOR', text: 'Welcome to the Founders’ Conclave finals. A ₹5,00,000 seed grant is on the table. Tell me why your team lasts past college.' },
       ],
       onComplete: { type: 'START_SHOWDOWN', id: 'VIKRAM_PITCH' },
     };
   }
 
-  // === Ambient side NPC chats ===
+  // === Ambient Side Conversations ===
   if (npcId === 'ramesh_canteen') {
     return {
       id: 'ramesh_shop',
-      lines: [{ speaker: 'RAMESH', text: 'Arre beta, thak gaya kya? Garam chai ya samose se Resolve wapas bhar lo!' }],
+      lines: [{ speaker: 'RAMESH', text: 'Long week, beta? Grab hot tea or a samosa before you head back in.' }],
       onComplete: { type: 'OPEN_SHOP' },
     };
   }
@@ -536,7 +536,7 @@ export function getNpcDialogue(
     return {
       id: 'meera_idle',
       lines: [
-        { speaker: 'MEERA', text: 'Priya keeps stealing glances at Room 304’s light every night. Just saying!', emotion: '❤' },
+        { speaker: 'MEERA', text: 'Priya pretends she’s only looking at the hostel clock tower, Rohan. She checks if your window light is still on.' },
       ],
     };
   }
@@ -544,44 +544,44 @@ export function getNpcDialogue(
     return {
       id: 'bunty_idle',
       lines: [
-        { speaker: 'BUNTY', text: aiNote ? `Papa Ji ka WhatsApp dekha? "${aiNote}"` : '11 rejections ho gaye, par teri Maggi se umeed zinda hai, chhote!' },
+        { speaker: 'BUNTY', text: aiNote ? `Read your father’s note: "${aiNote}"` : 'Eleven rejections in, and somehow your floor still smells like decent coffee at 2 AM.' },
       ],
     };
   }
   if (npcId === 'bahadur_gate') {
     return {
       id: 'bahadur_idle',
-      lines: [{ speaker: 'BAHADUR', text: 'Gate pe sab dikhta hai, Rohan beta. Apne doston ko sambhaal ke rakhna.' }],
+      lines: [{ speaker: 'BAHADUR', text: 'The gate sees everyone leave and return, Rohan. Look after the friends who stick around.' }],
     };
   }
   if (npcId === 'didi_quad') {
     return {
       id: 'didi_idle',
-      lines: [{ speaker: 'DIDI', text: 'Books se zyada kahaniyan hostel corridors mein chhupi hoti hain!' }],
+      lines: [{ speaker: 'DIDI', text: 'More gets decided in this corridor than inside half the lecture halls.' }],
     };
   }
   if (npcId === 'shukla_office') {
     return {
       id: 'shukla_idle',
-      lines: [{ speaker: 'SHUKLA', text: '75% attendance aur zero kettle! …Waise adrak chai achhi banate ho tum.' }],
+      lines: [{ speaker: 'SHUKLA', text: 'Keep your attendance above seventy-five and your noise below twelve decibels, Verma.' }],
     };
   }
   if (npcId === 'chaturvedi_lab') {
     return {
       id: 'chat_idle',
-      lines: [{ speaker: 'CHATURVEDI', text: 'Honesty in the viva, honesty in life. Form submit karna mat bhoolna!' }],
+      lines: [{ speaker: 'CHATURVEDI', text: 'Tell the truth in a viva and people can teach you. Bluff, and you only waste everyone’s time.' }],
     };
   }
   if (npcId === 'chotu_room') {
     return {
       id: 'chotu_idle',
-      lines: [{ speaker: 'CHOTU', text: 'Bhaiya, kettle garam hai! Jab bologe tab Maggi rush chalu!' }],
+      lines: [{ speaker: 'CHOTU', text: 'Orders are lining up outside whenever you’re ready, bhaiya.' }],
     };
   }
   if (npcId === 'priya_aud') {
     return {
       id: 'priya_aud_idle',
-      lines: [{ speaker: 'PRIYA', text: 'Ready, partner? Let’s make 1996 proud!', emotion: '❤' }],
+      lines: [{ speaker: 'PRIYA', text: 'Slide deck is checked, prototype is booted. Ready when you are.' }],
     };
   }
 
@@ -593,20 +593,20 @@ export function getObjectDialogue(objId: string, quest: number, flags: StoryFlag
     if (flags.kettleConfiscated && !flags.kettleReturned) {
       return {
         id: 'kettle_missing',
-        lines: [{ speaker: 'ROHAN', text: 'Shukla Ji took the kettle… visit Ramesh Kaka at the Canteen to keep earning!', emotion: '💧' }],
+        lines: [{ speaker: 'ROHAN', text: 'Warden Shukla confiscated the kettle. I should check with Ramesh Uncle at the canteen.' }],
       };
     }
     if (quest === 0) {
       return {
         id: 'kettle_tutorial',
-        lines: [{ speaker: 'ROHAN', text: 'Let’s make our first batch of Midnight Masala Maggi! Time the sizzling bar!' }],
-        onComplete: { type: 'OPEN_HUSTLE', rewardScale: 1, label: 'Night 0 · First Kettle Batch' },
+        lines: [{ speaker: 'ROHAN', text: 'First shift of the night. Let’s clear the queue before the corridor wakes up.' }],
+        onComplete: { type: 'OPEN_HUSTLE', rewardScale: 1, label: 'Night Shift · First Batch' },
       };
     }
     return {
       id: 'kettle_hustle',
-      lines: [{ speaker: 'ROHAN', text: 'Hungry hostelers outside! Start a quick Maggi Rush for ₹ Fee Fund?' }],
-      onComplete: { type: 'OPEN_HUSTLE', rewardScale: quest >= 3 ? 1.5 : 1, label: 'Room 304 · Maggi Rush!' },
+      lines: [{ speaker: 'ROHAN', text: 'A few students are waiting outside for late-night noodles. Run a quick batch?' }],
+      onComplete: { type: 'OPEN_HUSTLE', rewardScale: quest >= 3 ? 1.5 : 1, label: 'Room 304 · Night Shift' },
     };
   }
 
@@ -614,7 +614,7 @@ export function getObjectDialogue(objId: string, quest: number, flags: StoryFlag
     return {
       id: 'study_boost',
       lines: [
-        { speaker: 'ROHAN', text: 'Focused 1-hour revision! Solved 3 PYQs and locked down attendance.' },
+        { speaker: 'ROHAN', text: 'An hour of uninterrupted circuit problems. Attendance pressure feels a little lighter.' },
       ],
       onComplete: { type: 'STUDY_BOOST' },
     };
@@ -627,9 +627,8 @@ export function getObjectDialogue(objId: string, quest: number, flags: StoryFlag
         {
           speaker: 'SYSTEM',
           text: flags.kettleReturned
-            ? '1996 Polaroid: Young Shukla Ji & Vikram Rao grinning beside a steaming kettle in Room 304.'
-            : 'Just a dusty pinned note on the wall… something faint is written behind it.',
-          emotion: flags.kettleReturned ? '★' : '?',
+            ? 'September 1996: A younger R.K. Shukla and Vikram Rao leaning over this same steel desk.'
+            : 'A faded tape mark behind the notice sheet — something old was once pinned here.',
         },
       ],
     };
@@ -638,21 +637,21 @@ export function getObjectDialogue(objId: string, quest: number, flags: StoryFlag
   if (objId === 'bed') {
     return {
       id: 'bed_rest',
-      lines: [{ speaker: 'ROHAN', text: '5-minute power nap… okay maybe 6 minutes. Ready to hustle!' }],
+      lines: [{ speaker: 'ROHAN', text: 'Ten minutes off my feet. Any longer and I’ll miss the morning lecture.' }],
     };
   }
 
   if (objId === 'board' || objId === 'corridor_board' || objId === 'quad_board') {
     return {
       id: 'board_read',
-      lines: [{ speaker: 'SYSTEM', text: 'BOARD: "Campus Code Clash ₹1,00,000 Prize · Shark Tank Campus Day 30 · Keep Attendance ≥ 75%!"' }],
+      lines: [{ speaker: 'SYSTEM', text: 'Notice Board: "Founders’ Conclave · ₹1,00,000 Prototype Grant · Minimum 75% attendance required for finals."' }],
     };
   }
 
   if (objId === 'canteen_counter') {
     return {
       id: 'counter_shop',
-      lines: [{ speaker: 'RAMESH', text: 'Cutting Chai ₹150 · Hot Samosa ₹300. Boosts your Resolve in Showdowns!' }],
+      lines: [{ speaker: 'RAMESH', text: 'Cutting chai ₹150, hot samosa ₹300. Good for keeping a clear head.' }],
       onComplete: { type: 'OPEN_SHOP' },
     };
   }

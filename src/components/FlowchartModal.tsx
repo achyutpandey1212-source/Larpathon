@@ -36,7 +36,7 @@ export function FlowchartModal({ currentHistory, currentEnding, onClose }: Flowc
               YOUR TIMELINE · Story Branches
             </h2>
             <p className="text-[11px] font-bold text-[#6F4E37] mt-1">
-              {progress.unlockedEndings.length} / {ALL_ENDING_IDS.length} Secret Endings Discovered · Best Fee Fund: ₹{progress.bestFeeFund.toLocaleString('en-IN')}
+              {progress.unlockedEndings.length} / {ALL_ENDING_IDS.length} Endings Unlocked · Best Fee Fund: ₹{progress.bestFeeFund.toLocaleString('en-IN')}
             </p>
           </div>
           <button
@@ -113,7 +113,7 @@ export function FlowchartModal({ currentHistory, currentEnding, onClose }: Flowc
                 ) : (
                   <span
                     key={eid}
-                    title={`Secret Ending #${idx + 1} (Locked)`}
+                    title={`Locked Ending #${idx + 1}`}
                     className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-slate-200 border-2 border-dashed border-slate-400 text-[11px] font-extrabold text-slate-500"
                   >
                     ?

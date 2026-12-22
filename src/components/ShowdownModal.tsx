@@ -16,7 +16,7 @@ interface ShowdownModalProps {
 const ITEM_INFO: Record<InventoryItem, { label: string; heal: number; color: string }> = {
   cutting_chai: { label: 'Cutting Chai (+35)', heal: 35, color: '#D97706' },
   hot_samosa: { label: 'Hot Samosa (+55)', heal: 55, color: '#EA580C' },
-  papas_blessing: { label: "Papa's Blessing (FULL)", heal: 100, color: '#059669' },
+  papas_blessing: { label: "Papa's Blessing (Full)", heal: 100, color: '#059669' },
 };
 
 export function ShowdownModal({ def, flags, items, onConsumeItem, onFinish }: ShowdownModalProps) {
@@ -49,7 +49,7 @@ export function ShowdownModal({ def, flags, items, onConsumeItem, onFinish }: Sh
       const em = def.enemyMoves[Math.floor(Math.random() * def.enemyMoves.length)];
       const nextHp = Math.max(0, curPlayerHp - em.damage);
       setPlayerHp(nextHp);
-      setLog(`${em.line} (-${em.damage} Resolve!)`);
+      setLog(`${em.line} (-${em.damage} Resolve)`);
       audio.sfx?.raidFine();
       shake(playerRef.current);
 
@@ -72,7 +72,7 @@ export function ShowdownModal({ def, flags, items, onConsumeItem, onFinish }: Sh
     if (m.effectiveness === 'BACKFIRE') {
       const nextPlayer = Math.max(0, playerHp - 18);
       setPlayerHp(nextPlayer);
-      setLog(`${m.flavor} (-18 Resolve!)`);
+      setLog(`${m.flavor} (-18 Resolve)`);
       audio.sfx?.raidFine();
       shake(playerRef.current);
       if (nextPlayer <= 0) {
@@ -89,11 +89,11 @@ export function ShowdownModal({ def, flags, items, onConsumeItem, onFinish }: Sh
     setEnemyHp(nextEnemy);
     const effTag =
       m.effectiveness === 'SUPER'
-        ? ' SUPER EFFECTIVE!'
+        ? ' — Strong point.'
         : m.effectiveness === 'WEAK'
-          ? ' (Not very effective…)'
+          ? ' — Barely lands.'
           : '';
-    setLog(`${m.name}! ${m.flavor}${effTag} (-${dmg})`);
+    setLog(`${m.name}: ${m.flavor}${effTag} (-${dmg})`);
     audio.sfx?.serve();
     shake(oppRef.current);
 
@@ -115,7 +115,7 @@ export function ShowdownModal({ def, flags, items, onConsumeItem, onFinish }: Sh
     setPlayerHp(nextHp);
     onConsumeItem(item);
     audio.sfx?.attendanceUp();
-    setLog(`Used ${info.label}! Resolve restored to ${nextHp}!`);
+    setLog(`Used ${info.label}. Resolve restored to ${nextHp}.`);
     enemyTurn(nextHp);
   };
 
@@ -193,7 +193,7 @@ export function ShowdownModal({ def, flags, items, onConsumeItem, onFinish }: Sh
           <div className="md:col-span-5 p-4 flex flex-col justify-center border-b-[3px] md:border-b-0 md:border-r-[3px] border-[#241711]">
             <p className="font-display text-[15px] font-semibold text-[#1F2937] leading-snug">
               {outcome === 'WIN'
-                ? `VICTORY! You stood your ground! (+₹${def.rewardFee.toLocaleString('en-IN')})`
+                ? `You held your ground. (+₹${def.rewardFee.toLocaleString('en-IN')})`
                 : outcome === 'LOSE'
                   ? def.loseLine
                   : log}
@@ -220,7 +220,7 @@ export function ShowdownModal({ def, flags, items, onConsumeItem, onFinish }: Sh
                   }}
                   className="flex items-center justify-center gap-2 rounded-2xl bg-amber-400 hover:bg-amber-300 border-[3px] border-[#241711] font-display text-sm font-bold text-[#241711] cursor-pointer py-3"
                 >
-                  <RotateCcw className="w-4 h-4" /> Retry Showdown
+                  <RotateCcw className="w-4 h-4" /> Try Again
                 </button>
                 <button
                   onClick={() => onFinish(false, flagEarned)}

@@ -90,10 +90,10 @@ const generateStoryNode = async (state: typeof StoryGraphState.State) => {
       if (state.requestType === 'whatsapp') {
         const structured = model.withStructuredOutput(WhatsappNoteSchema);
         const prompt = [
-          'Write ONE short warm/funny Hinglish WhatsApp line from Papa Ji in Kanpur to his B.Tech son Rohan (Room 304).',
+          'Write ONE short, grounded, warm WhatsApp line from Rajesh Verma (a middle-class father in Kanpur) to his B.Tech son Rohan.',
           `Progress: Chapter ${state.metrics.act}, Fee raised ₹${state.metrics.totalEarned}/₹48000, Attendance ${state.metrics.attendance}%, Priya bond ${state.metrics.priyaBond}%.`,
           `Choices: ${historySummary}`,
-          'Max 20 words, mention Kanpur/chai/food/Sharma Ji naturally.',
+          'Style rules: Natural, mature English (at most one short, grammatically exact Hindi phrase if it feels natural). Never call Rohan "Room 304". No exclamation spam or caricatures. Max 20 words. Mention meals, Kanpur, or neighbor Mr. Sharma subtly.',
         ].join('\n');
         const res = await withTimeout(structured.invoke(prompt), 3500);
         return { rawNote: res.whatsappNote, source: 'gemini' as const, modelUsed: modelName };
@@ -102,11 +102,12 @@ const generateStoryNode = async (state: typeof StoryGraphState.State) => {
       const structured = model.withStructuredOutput(EndingVerdictSchema);
       const endingId = state.endingId ?? 'POWER_COUPLE_UNICORN';
       const prompt = [
-        'Write the emotional, witty final WhatsApp message from Papa Ji (Kanpur) in the Indian B.Tech story RPG "JUGAAD INC. — The ₹48,000 Semester".',
+        'Write the restrained, grounded closing WhatsApp message from Rajesh Verma (Kanpur) in the Indian college drama RPG "JUGAAD — The ₹48,000 Semester".',
         `Ending achieved: ${endingId} (Archetype: ${state.archetype})`,
         `Final Stats: Fee Fund ₹${state.metrics.totalEarned}/₹48,000, Attendance ${state.metrics.attendance}%, Priya Bond ${state.metrics.priyaBond}%`,
         `Key Choices Made: ${historySummary}`,
-        'Tone: Warm, cinematic Hinglish Indian dad reacting with pride, humor, or heartfelt comfort, referencing Sharma Ji naturally plus a 1-line campus legend epilogue.',
+        'Cast names to use accurately: Aman (first-year roommate), Harsh (fourth-year senior), Priya (co-founder/classmate), Kabir, Warden Shukla, Prof. Chaturvedi, Mr. Sharma (neighbor).',
+        'Tone rules: Mature, believable Indian family warmth (Kota Factory / Pitchers register). Natural English with at most one short, grammatically accurate Hindi phrase. Zero caricature, zero exclamation spam, never address Rohan as "Room 304". Include a subtle 1-line Mr. Sharma update and a quiet campus epilogue line.',
       ].join('\n');
       const res = await withTimeout(structured.invoke(prompt), 3800);
       return { rawVerdict: res, source: 'gemini' as const, modelUsed: modelName };
@@ -120,7 +121,7 @@ const generateStoryNode = async (state: typeof StoryGraphState.State) => {
 
 const validateNode = async (state: typeof StoryGraphState.State) => {
   if (state.requestType === 'whatsapp') {
-    const note = state.rawNote ? cleanText(state.rawNote, 160) : 'Beta, chai-khaana time pe lena! Papa ko phone kar dena.';
+    const note = state.rawNote ? cleanText(state.rawNote, 160) : 'Have dinner on time, Rohan. Call me once you finish studying.';
     return { validatedNote: note, source: state.rawNote ? ('gemini' as const) : ('fallback' as const) };
   }
 
@@ -185,7 +186,7 @@ export async function handleStoryRequest(body: unknown): Promise<StoryResponse> 
       archetype: finalState.archetype,
       source: finalState.source,
       modelUsed: finalState.modelUsed,
-      whatsappNote: finalState.validatedNote ?? 'Beta, khana time pe khana! Tension mat lo.',
+      whatsappNote: finalState.validatedNote ?? 'Have a proper meal tonight, Rohan. We’ll talk tomorrow.',
     };
   }
 

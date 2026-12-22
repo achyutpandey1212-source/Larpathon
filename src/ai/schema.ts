@@ -57,7 +57,7 @@ export interface StoryResponse {
   whatsappNote?: string;
 }
 
-// Metadata for REVEALED endings only — locked slots never show titles/criteria!
+// Metadata for REVEALED endings only — locked slots never show titles or criteria.
 export const ENDING_META: Record<
   EndingId,
   {
@@ -70,46 +70,46 @@ export const ENDING_META: Record<
   }
 > = {
   POWER_COUPLE_UNICORN: {
-    title: 'Power Couple Unicorn',
+    title: 'Co-Founders',
     emoji: '🏆',
     accent: '#F43F5E',
     bg: '#FFF1F2',
-    tagline: 'Co-founders in code, hustle, and heart.',
+    tagline: 'Two names on the incorporation deed, and a semester neither of you carried alone.',
   },
   BITTERSWEET_FOUNDER: {
-    title: 'Bittersweet Founder',
-    emoji: '💔',
+    title: 'Departure Gate',
+    emoji: '✈️',
     accent: '#8B5CF6',
     bg: '#F5F3FF',
-    tagline: 'See you on the other side, co-founder.',
+    tagline: 'The seed grant cleared your tuition. Her flight left before sunrise.',
   },
   SOLO_HOSTEL_KINGPIN: {
-    title: 'Solo Kingpin',
-    emoji: '🏍️',
+    title: 'Corner Room',
+    emoji: '🗝️',
     accent: '#10B981',
     bg: '#ECFDF5',
-    tagline: 'Rich in Room 304 — nobody left to share the chai.',
+    tagline: "Tuition paid in full, bank balance healthy, and an empty chair across the desk.",
   },
   CHATURVEDI_SCHOLAR: {
-    title: "Chaturvedi's Scholar",
+    title: 'The Merit Waiver',
     emoji: '🎓',
     accent: '#3B82F6',
     bg: '#EFF6FF',
-    tagline: 'Scholarship secured. Safe life, lingering "what if?"',
+    tagline: "Departmental waiver approved. A steady degree, and a quiet 'what if'.",
   },
   NAME_STRUCK_OFF: {
-    title: 'Name Struck Off',
-    emoji: '🚨',
+    title: 'Winter Train to Kanpur',
+    emoji: '🚆',
     accent: '#EF4444',
     bg: '#FEF2F2',
-    tagline: 'Bus back to Kanpur — "Phir se karenge, beta."',
+    tagline: 'Withdrawn for the semester — with your father waiting at Platform 2.',
   },
   HOSTEL_FAMILY_SECRET: {
-    title: 'Hostel Family (TRUE ENDING)',
+    title: 'Block B, 1996',
     emoji: '🌟',
     accent: '#D97706',
     bg: '#FEF3C7',
-    tagline: 'The whole hostel stood up. 1996 reborn.',
+    tagline: 'Every person you stood beside stood beside you when the deadline hit.',
     isHidden: true,
   },
 };

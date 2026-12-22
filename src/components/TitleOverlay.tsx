@@ -36,7 +36,7 @@ export function TitleOverlay({
     <div className="absolute inset-0 z-30 flex items-center justify-center p-4">
       <img
         src="/assets/hero/title-banner.jpg"
-        alt="Jugaad Inc. Room 304"
+        alt="JUGAAD — The ₹48,000 Semester"
         className="absolute inset-0 w-full h-full object-cover opacity-95"
       />
       <div className="absolute inset-0 bg-gradient-to-t from-[#140F17]/92 via-[#261A12]/48 to-[#140F17]/35" />
@@ -47,7 +47,7 @@ export function TitleOverlay({
           className="flex items-center gap-1.5 rounded-full bg-[#FFFBF2]/95 px-3.5 py-2 text-xs font-extrabold text-[#241711] border-2 border-[#241711] shadow-toy-sm cursor-pointer"
         >
           <GitBranch className="w-3.5 h-3.5 text-emerald-600" />
-          <span>{unlockedCount > 0 ? `${unlockedCount}/6 Secret Endings` : '6 Secret Endings'}</span>
+          <span>{unlockedCount > 0 ? `${unlockedCount}/6 Endings` : '6 Endings'}</span>
         </button>
         <button
           onClick={onToggleMute}
@@ -63,18 +63,18 @@ export function TitleOverlay({
       >
         <div className="inline-flex items-center gap-1.5 rounded-full bg-amber-100 border-2 border-amber-500 px-3 py-1 text-[11px] font-extrabold uppercase tracking-wider text-amber-800 mb-2.5">
           <Sparkles className="w-3.5 h-3.5" />
-          2D Campus Story RPG · 5 Chapters · 6 Secret Endings
+          2D Campus Story RPG · 5 Chapters · 6 Endings
         </div>
 
         <h1 className="font-display text-4xl md:text-6xl font-bold tracking-tight text-[#241711] leading-none">
-          JUGAAD <span className="text-emerald-600">INC.</span>
+          JUGAAD
         </h1>
         <p className="mt-1.5 font-display text-base md:text-xl font-semibold text-[#6F4E37]">
           The ₹48,000 Semester
         </p>
 
         <p className="mt-2.5 text-xs md:text-sm text-[#4B3A2E] max-w-lg mx-auto leading-snug font-medium">
-          30 days to pay your college fee, 75% attendance on the line, a betrayal, a secret from <b>1996</b>, and the one girl whose dream you might save. <i>“Sab akele mat utha.”</i>
+          Thirty days to clear tuition, seventy-five percent attendance hanging by a thread, a quiet secret from <b>1996</b>, and the people who decide whether you have to carry it alone.
         </p>
 
         <div className="mt-4 flex items-center justify-center -space-x-2">
@@ -94,7 +94,7 @@ export function TitleOverlay({
             className="flex items-center justify-center gap-2 rounded-2xl bg-emerald-500 hover:bg-emerald-400 px-8 py-3.5 text-lg font-display font-bold text-white border-[3px] border-[#241711] shadow-toy transition cursor-pointer w-full sm:w-auto"
           >
             <Play className="w-5 h-5 fill-current" />
-            PLAY STORY (PROLOGUE)
+            PLAY STORY
           </button>
           <button
             onClick={onOpenFlowchart}
@@ -105,10 +105,10 @@ export function TitleOverlay({
           </button>
         </div>
 
-        {/* Instant Chapter Jump pills (great for judges & replaying branches!) */}
+        {/* Instant Chapter Jump pills for judges & replaying branches */}
         <div className="mt-4 pt-3 border-t border-[#241711]/15">
           <div className="text-[10px] font-extrabold uppercase tracking-wider text-[#6F4E37] mb-2">
-            Chapter Select (Jump Anywhere)
+            Chapter Select
           </div>
           <div className="flex flex-wrap items-center justify-center gap-1.5">
             {CHAPTER_PRESETS.map((p) => (
@@ -125,7 +125,7 @@ export function TitleOverlay({
 
         {bestFeeFund > 0 && (
           <div className="mt-2.5 text-[11px] font-bold text-emerald-700 font-mono-num">
-            Best Fee Fund: ₹{bestFeeFund.toLocaleString('en-IN')} · {unlockedCount}/6 Secret Endings
+            Best Fee Fund: ₹{bestFeeFund.toLocaleString('en-IN')} · {unlockedCount}/6 Endings Discovered
           </div>
         )}
       </div>

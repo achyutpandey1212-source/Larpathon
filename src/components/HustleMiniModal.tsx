@@ -12,7 +12,7 @@ export function HustleMiniModal({ label, rewardScale, onComplete }: HustleMiniMo
   const [round, setRound] = useState(0);
   const [pos, setPos] = useState(10);
   const [total, setTotal] = useState(0);
-  const [feedback, setFeedback] = useState('Press SPACE or TAP inside the green sweet spot!');
+  const [feedback, setFeedback] = useState('Press Space or Tap inside the green zone.');
   const dirRef = useRef(1);
   const posRef = useRef(10);
   const targetStart = 38;
@@ -41,7 +41,7 @@ export function HustleMiniModal({ label, rewardScale, onComplete }: HustleMiniMo
     const gain = Math.round((hit ? 1100 : 450) * rewardScale);
     const nextTotal = total + gain;
     setTotal(nextTotal);
-    setFeedback(hit ? `PERFECT! +₹${gain}!` : `Slightly burnt… +₹${gain}`);
+    setFeedback(hit ? `Clean timing · +₹${gain.toLocaleString('en-IN')}` : `Slightly off · +₹${gain.toLocaleString('en-IN')}`);
     if (hit) audio.sfx?.cash(round + 4);
     else audio.sfx?.pickup(1);
 
@@ -89,7 +89,7 @@ export function HustleMiniModal({ label, rewardScale, onComplete }: HustleMiniMo
           onClick={strike}
           className="mt-5 w-full rounded-2xl bg-emerald-500 hover:bg-emerald-400 border-[3px] border-[#241711] py-3 font-display text-lg font-bold text-white shadow-toy-sm cursor-pointer"
         >
-          SERVE! (SPACE / TAP)
+          SERVE ORDER (SPACE / TAP)
         </button>
       </div>
     </div>

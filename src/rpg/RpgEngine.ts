@@ -274,7 +274,7 @@ export class RpgEngine {
     } else {
       this.mode = 'PLAYING';
       this.activeDialogue = null;
-      this.pushToast(`Jumped to ${preset.label}! Follow the glowing marker!`, '#F59E0B');
+      this.pushToast(`Moved to ${preset.label}. Follow the map marker.`, '#F59E0B');
     }
 
     this.updateSceneBgm();
@@ -352,9 +352,8 @@ export class RpgEngine {
   private runAction(action: StoryAction) {
     if (action.type === 'ADVANCE_QUEST') {
       this.questStep = Math.max(this.questStep, action.to);
-      // Special automatic story hooks!
+      // Trigger incoming call from Kanpur immediately after confronting Aman
       if (this.questStep === 13) {
-        // Trigger Papa Ji's Bajaj Chetak call immediately after Chotu confrontation!
         this.openDialogue(PAPA_CHETAK_CALL);
         return;
       }
@@ -387,7 +386,7 @@ export class RpgEngine {
     if (action.type === 'OPEN_HUSTLE') {
       this.activeHustle = {
         rewardScale: action.rewardScale ?? 1,
-        label: action.label ?? 'Room 304 · Maggi Rush!',
+        label: action.label ?? 'Room 304 · Night Shift',
       };
       this.mode = 'HUSTLE';
       this.emitHud();
@@ -403,7 +402,7 @@ export class RpgEngine {
     if (action.type === 'STUDY_BOOST') {
       this.attendance = Math.min(100, this.attendance + 8);
       audio.sfx?.attendanceUp();
-      this.pushToast('+8% Attendance! Prof. Chaturvedi approves.', '#3B82F6');
+      this.pushToast('+8% Attendance — notes updated.', '#3B82F6');
       this.emitHud();
       return;
     }
@@ -418,15 +417,15 @@ export class RpgEngine {
     this.activeHustle = null;
     this.mode = 'PLAYING';
     audio.sfx?.unlock();
-    this.pushToast(`Earned +₹${earned.toLocaleString('en-IN')} toward ₹48,000 fee!`, '#10B981');
+    this.pushToast(`+₹${earned.toLocaleString('en-IN')} added to your tuition fund.`, '#10B981');
 
     if (this.questStep === 0) {
       this.questStep = 1;
       this.openDialogue({
         id: 'prologue_done',
         lines: [
-          { speaker: 'ROHAN', text: `Boom! ₹${this.feeFund.toLocaleString('en-IN')} in the Fee Fund already!` },
-          { speaker: 'SYSTEM', text: 'NEXT MORNING — Commotion in the Campus Quad! Walk south to the Corridor → Quad!' },
+          { speaker: 'ROHAN', text: `₹${this.feeFund.toLocaleString('en-IN')} in the account. It’s a start — forty-eight thousand is still a long way off.` },
+          { speaker: 'SYSTEM', text: 'Next morning. Voices rise outside in the Campus Quad. Head south through the hostel corridor.' },
         ],
       });
     } else if (this.questStep === 3) {
@@ -434,7 +433,7 @@ export class RpgEngine {
       this.openDialogue({
         id: 'ch1_done',
         lines: [
-          { speaker: 'CHOTU', text: 'Bhaiya, poora hostel humari Maggi ka deewana hai! Kal se Xerox lab-file bhi shuru karte hain!' },
+          { speaker: 'CHOTU', text: 'Half of first year keeps asking for lab manual printouts too, Rohan bhaiya. We should talk about it tomorrow.' },
         ],
       });
     } else {
@@ -445,13 +444,13 @@ export class RpgEngine {
   buyItem(item: 'cutting_chai' | 'hot_samosa') {
     const cost = item === 'cutting_chai' ? 150 : 300;
     if (this.feeFund < cost) {
-      this.pushToast('Not enough in Fee Fund!', '#EF4444');
+      this.pushToast('Not enough in your fee fund.', '#EF4444');
       return;
     }
     this.feeFund -= cost;
     this.items[item] = (this.items[item] ?? 0) + 1;
     audio.sfx?.cash(4);
-    this.pushToast(`Bought ${item === 'cutting_chai' ? 'Cutting Chai' : 'Hot Samosa'}!`, '#10B981');
+    this.pushToast(`Picked up ${item === 'cutting_chai' ? 'Cutting Chai' : 'Hot Samosa'}.`, '#10B981');
     this.emitHud();
   }
 
@@ -521,7 +520,7 @@ export class RpgEngine {
   }
 
   private evaluateEnding(wonPitch: boolean): EndingId {
-    // Hidden True Ending: Hostel Family!
+    // Hidden True Ending: Block B, 1996
     if (
       this.flags.savedBunty &&
       this.flags.forgaveChotu &&

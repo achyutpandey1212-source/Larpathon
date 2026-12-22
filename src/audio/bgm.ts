@@ -46,7 +46,7 @@ const SCENES: Record<Exclude<BgmScene, 'OFF'>, SceneConfig> = {
     leadPattern: [1, 0, 1, 0, 1, 1, 0, 1, 1, 0, 1, 0, 0, 1, 1, 0],
     masterLevel: 0.25,
   },
-  // 134 BPM comedic stealth pizzicato + suspense ticks for Warden Shukla Ji raids
+  // 134 BPM tense stealth pizzicato + ticks for Warden Shukla inspections
   RAID_TENSION: {
     bpm: 134,
     bassNotes: [146.83, 155.56, 146.83, 138.59], // D3, Eb3 chromatic tiptoe!
@@ -62,7 +62,7 @@ const SCENES: Record<Exclude<BgmScene, 'OFF'>, SceneConfig> = {
     leadPattern: [1, 0, 1, 0, 0, 1, 0, 1, 1, 0, 0, 1, 1, 0, 1, 0],
     masterLevel: 0.26,
   },
-  // 140 BPM driving synth arpeggio rush for Act 4 Shark Tank Campus climax
+  // 140 BPM driving synth arpeggio rush for Founders' Conclave finale
   CLIMAX_RUSH: {
     bpm: 140,
     bassNotes: [130.81, 146.83, 164.81, 196], // C3, D3, E3, G3 climb!

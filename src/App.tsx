@@ -14,7 +14,7 @@ import { loadProgress } from './storage/progress.ts';
 const INITIAL_HUD: RpgHudSnapshot = {
   mode: 'TITLE',
   chapter: 0,
-  chapterTitle: 'Prologue · ₹100 Ki Raat',
+  chapterTitle: 'Prologue · Thirty Days',
   day: 1,
   mapId: 'ROOM_304',
   mapName: 'Room 304',
@@ -154,8 +154,8 @@ export function App() {
       {hud.mode === 'SHOP' && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4">
           <div className="w-full max-w-sm rounded-3xl bg-[#FFFBF2] border-[4px] border-[#241711] shadow-toy p-5 text-center">
-            <h2 className="font-display text-xl font-bold text-[#241711]">Ramesh Kaka’s Canteen</h2>
-            <p className="text-xs font-bold text-[#6F4E37] mb-4">Stock up before Showdowns! (Fee Fund: ₹{hud.feeFund.toLocaleString('en-IN')})</p>
+            <h2 className="font-display text-xl font-bold text-[#241711]">Ramesh Uncle’s Night Canteen</h2>
+            <p className="text-xs font-bold text-[#6F4E37] mb-4">Restores Resolve during confrontations. (Fee Fund: ₹{hud.feeFund.toLocaleString('en-IN')})</p>
             <div className="flex flex-col gap-2.5">
               <button
                 onClick={() => engineRef.current?.buyItem('cutting_chai')}

@@ -43,7 +43,7 @@ export function EndingModal({
           <div>
             <div className="flex flex-wrap items-center gap-2">
               <span className="rounded-full bg-[#241711] px-2.5 py-0.5 text-[10px] font-extrabold uppercase text-[#FFFBF2]">
-                Secret Ending {progress.unlockedEndings.length} / {ALL_ENDING_IDS.length} Discovered
+                Ending {progress.unlockedEndings.length} / {ALL_ENDING_IDS.length} Unlocked
               </span>
               <span className="inline-flex items-center gap-1 rounded-full bg-white border border-[#241711]/30 px-2 py-0.5 text-[10px] font-extrabold text-emerald-700">
                 <Sparkles className="w-2.5 h-2.5" />
@@ -60,10 +60,10 @@ export function EndingModal({
         <div className="px-5 pt-4 pb-2">
           <div className="rounded-2xl overflow-hidden border-[2.5px] border-[#241711] shadow-toy-sm">
             <div className="flex items-center gap-2.5 bg-[#075E54] px-3.5 py-2.5 text-white">
-              <img src="/assets/portraits/dad.jpg" alt="Papa Ji" className="w-9 h-9 rounded-full object-cover border-2 border-white/80" />
+              <img src="/assets/portraits/dad.jpg" alt="Rajesh Verma" className="w-9 h-9 rounded-full object-cover border-2 border-white/80" />
               <div className="leading-tight">
-                <div className="text-sm font-bold">Papa Ji · Kanpur</div>
-                <div className="text-[10px] text-emerald-200">Online · Just now</div>
+                <div className="text-sm font-bold">Papa · Kanpur</div>
+                <div className="text-[10px] text-emerald-200">Online</div>
               </div>
             </div>
             <div className="whatsapp-bg p-3.5">
@@ -75,7 +75,7 @@ export function EndingModal({
                 </div>
               </div>
               <div className="mt-2 rounded-xl bg-[#D9FDD3] px-3 py-1.5 text-[11px] font-semibold text-[#0F5132]">
-                <b>Sharma Ji Update:</b> {verdict.sharmaJiUpdate}
+                <b>Neighborhood Update:</b> {verdict.sharmaJiUpdate}
               </div>
             </div>
           </div>
@@ -109,7 +109,7 @@ export function EndingModal({
             onClick={onPlayAgain}
             className="flex items-center justify-center gap-2 rounded-2xl bg-emerald-500 hover:bg-emerald-400 px-6 py-3 text-sm font-display font-bold text-white border-[3px] border-[#241711] shadow-toy cursor-pointer w-full sm:w-auto"
           >
-            <RotateCcw className="w-4 h-4" /> Replay · Find Secret Endings
+            <RotateCcw className="w-4 h-4" /> Replay · Explore Other Endings
           </button>
         </div>
       </div>

@@ -99,7 +99,7 @@ export class SfxEngine {
     this.tone(660 + Math.random() * 140, 520, 0.045, 'square', 0.045);
   }
 
-  /** Celebratory warm major-9th arpeggio + sub thump when unlocking a station/Chotu */
+  /** Celebratory warm major-9th arpeggio + sub thump when unlocking an ally or station */
   unlock() {
     const notes = [523.25, 659.25, 783.99, 987.77, 1174.66]; // Cmaj9
     notes.forEach((n, idx) => {
@@ -110,14 +110,14 @@ export class SfxEngine {
     this.noise(0.18, 2600, 0.08, 0.05);
   }
 
-  /** Comedic muted hostel whistle/siren pulse for Warden Shukla Ji */
+  /** Muted hostel whistle/siren pulse for Warden Shukla inspections */
   raidSiren() {
     this.tone(720, 960, 0.18, 'triangle', 0.18, 0);
     this.tone(960, 680, 0.18, 'triangle', 0.18, 0.19);
     this.tone(720, 960, 0.16, 'triangle', 0.15, 0.39);
   }
 
-  /** Relief whoosh + warm bell when bribing Shukla Ji with Adrak Chai */
+  /** Relief whoosh + warm bell when easing tension with ginger tea */
   bribeEscape() {
     this.noise(0.24, 1500, 0.12, 0, 1.0);
     this.tone(523.25, 783.99, 0.18, 'sine', 0.2, 0.06);

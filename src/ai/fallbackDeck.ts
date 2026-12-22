@@ -2,46 +2,46 @@ import type { EndingId, EndingVerdict } from './schema.ts';
 
 export const FALLBACK_ENDINGS: Record<EndingId, EndingVerdict> = {
   POWER_COUPLE_UNICORN: {
-    headline: 'Term Sheet & Heart Secured!',
+    headline: 'Seed Term Sheet Signed · Semester Cleared',
     dadMessage:
-      'Beta!! Just came back from morning walk — told Sharma Ji my son AND Priya raised funding right from Room 304! Fees paid, Bajaj Chetak coming home too. Ab roz Maggi mat khana, bas!',
-    sharmaJiUpdate: 'Sharma Ji quietly removed "Excel Expert" from his son’s bio.',
-    campusLegendLine: 'Under the terrace stars, Priya smiled: "We didn’t carry it alone."',
+      'Rohan, just spoke with your mother after checking the receipt. Both your fees are cleared and you built something of your own with Priya. We are proud of you. Start eating proper meals now.',
+    sharmaJiUpdate: 'Mr. Sharma asked your father twice whether your company works on "that cloud software".',
+    campusLegendLine: 'On the terrace after the auditorium cleared, Priya laughed: "We actually didn’t drop the prototype."',
   },
   BITTERSWEET_FOUNDER: {
-    headline: 'Airport Goodbye · Dream Won',
+    headline: 'Tuition Cleared · One Boarding Pass',
     dadMessage:
-      'Beta, fee receipt mil gayi aur startup ki news bhi! Thoda bura laga ki Priya bahar chali gayi, par sapne bade hote hain. Video call karte rehna — hum sab saath hain.',
-    sharmaJiUpdate: 'Sharma Ji asked if your company is hiring for a summer intern.',
-    campusLegendLine: 'One boarding pass, two glowing screens — "See you on the other side."',
+      'I received the fee receipt and read the college circular. I know it hurts that Priya is leaving for her master’s, but good people carry distance well. Focus on the work, and keep calling her.',
+    sharmaJiUpdate: 'Mr. Sharma casually mentioned his nephew is looking for a summer internship.',
+    campusLegendLine: 'Terminal 3 glass caught the sunrise. Neither of you said goodbye out loud.',
   },
   SOLO_HOSTEL_KINGPIN: {
-    headline: 'Royal Enfield · Quiet Room',
+    headline: 'Balance Settled · Empty Room',
     dadMessage:
-      'Paisa bahut kama liya beta, fee bhi bhar di. Par Chotu ne phone kiya tha, uski awaaz bhaari thi. Kabhi-kabhi akele jeetne se behtar sabko saath leke chalna hota hai.',
-    sharmaJiUpdate: 'Sharma Ji stared silently at your hostel revenue screenshot.',
-    campusLegendLine: 'Two steaming mugs on the desk — only one chair pulled in.',
+      'You paid every rupee on your own, beta. I respect that. Aman called me yesterday though — he sounded quiet. Money helps you survive a semester, not feel at home in it.',
+    sharmaJiUpdate: 'Mr. Sharma had nothing to add after hearing you cleared ₹48,000 without a loan.',
+    campusLegendLine: 'Two steel tumblers on the table, both cold before midnight.',
   },
   CHATURVEDI_SCHOLAR: {
-    headline: 'Safe Semester · Honest Heart',
+    headline: 'Departmental Waiver Approved',
     dadMessage:
-      'Shabash beta! Prof. Chaturvedi ne khud phone karke kaha — imandaar ladka hai tera. Scholarship se fees bhar gayi. Next sem sapne bhi poore karna, hum saath hain.',
-    sharmaJiUpdate: 'Sharma Ji sent a polite "Congratulations ji" sticker in the group.',
-    campusLegendLine: 'Attendance 80%+, heart intact, wondering what the next pitch might hold.',
+      'Prof. Chaturvedi called the shop this evening. He said you did not try to bluff your way out when it mattered. Your semester is safe. Next term, build whatever you still have in that notebook.',
+    sharmaJiUpdate: 'Mr. Sharma left a brief "Well done" under the family group announcement.',
+    campusLegendLine: 'Attendance at eighty percent, tuition settled, and a prototype folded neatly inside your drawer.',
   },
   NAME_STRUCK_OFF: {
-    headline: 'Bus Back to Kanpur',
+    headline: 'Semester Deferred · Homeward Bound',
     dadMessage:
-      'Beta koi baat nahi... haath pakad ke ghar chalte hain. College aur fees phir se ban jayenge, par mera beta sahi salamat hai — yeh sabse bada hai. Phir se karenge.',
-    sharmaJiUpdate: 'Dad muted the family WhatsApp group so you could breathe.',
-    campusLegendLine: 'Failure isn’t the end of Room 304 — try again and lean on your people.',
+      'Come home on the morning train, Rohan. I will be at Platform 2 by six. A missed semester costs six months, nothing more. We will sit down with tea and figure out the next attempt together.',
+    sharmaJiUpdate: 'Your father muted the extended family group before the evening news.',
+    campusLegendLine: 'The key stayed with Ramesh Uncle until the next admission cycle.',
   },
   HOSTEL_FAMILY_SECRET: {
-    headline: '1996 Reborn · TRUE ENDING!',
+    headline: 'Block B, 1996 · True Ending',
     dadMessage:
-      'Rohan beta... meri aankhon mein aansu aa gaye. Chotu, Bunty, Kabir, Shukla Ji, Priya — sabne milke fees bhar di?! Yeh degree se badi kamai hai. Kanpur aao, poora mohalla party karega!',
-    sharmaJiUpdate: 'Sharma Ji literally asked if he can attend your hostel reunion!',
-    campusLegendLine: 'Shukla Ji wiped his mustache and framed the new Room 304 photo next to 1996.',
+      'I do not know what to say, Rohan. Aman, Harsh, Kabir, Priya, even your warden stepped in to make sure your name stayed on the rolls. Whatever you earn in life, remember the night nobody let you stand alone.',
+    sharmaJiUpdate: 'Mr. Sharma actually asked when the hostel reunion is happening.',
+    campusLegendLine: 'Warden Shukla pinned a second Polaroid beside the faded 1996 frame before locking up.',
   },
 };
 

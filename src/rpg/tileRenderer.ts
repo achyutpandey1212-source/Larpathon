@@ -238,14 +238,14 @@ export function getMapCanvas(map: MapDef): HTMLCanvasElement {
     ctx.fillStyle = '#FDE047';
     ctx.font = '800 13px "Fredoka", sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText("RAMESH KAKA'S CHAI & SAMOSA", 480, 74);
+    ctx.fillText("RAMESH UNCLE'S NIGHT CANTEEN", 480, 74);
   }
 
   if (map.id === 'AUDITORIUM') {
     ctx.fillStyle = '#FEF08A';
     ctx.font = '800 14px "Fredoka", sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText('SHARK TANK CAMPUS FINALE STAGE', 480, 74);
+    ctx.fillText("FOUNDERS' CONCLAVE · MAIN AUDITORIUM", 480, 74);
   }
 
   mapCache.set(map.id, c);
