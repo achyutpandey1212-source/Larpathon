@@ -1,66 +1,73 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { StoryPrefetcher } from './ai/prefetcher.ts';
-import type { EndingVerdict } from './ai/schema.ts';
-import { audio } from './audio/AudioManager.ts';
-import { DilemmaModal } from './components/DilemmaModal.tsx';
+import { DialogueBox } from './components/DialogueBox.tsx';
 import { EndingModal } from './components/EndingModal.tsx';
 import { FlowchartModal } from './components/FlowchartModal.tsx';
-import { HudBar } from './components/HudBar.tsx';
+import { HustleMiniModal } from './components/HustleMiniModal.tsx';
+import { RpgHud } from './components/RpgHud.tsx';
+import { ShowdownModal } from './components/ShowdownModal.tsx';
 import { TitleOverlay } from './components/TitleOverlay.tsx';
-import { GameEngine } from './engine/GameEngine.ts';
-import type { HudSnapshot } from './engine/types.ts';
+import { RpgEngine } from './rpg/RpgEngine.ts';
+import type { DialogueChoice, Direction, InventoryItem, RpgHudSnapshot, StoryFlags } from './rpg/types.ts';
 import { loadProgress } from './storage/progress.ts';
 
-const INITIAL_HUD: HudSnapshot = {
-  phase: 'TITLE',
-  cash: 100,
-  totalEarned: 100,
-  act: 1,
-  actTitle: 'Ch 1 · The 2 AM Kettle',
-  actGoal: 580,
-  objectiveText: 'Step 1: Cook Maggi at Kettle & Serve (0/3)',
-  attendance: 84,
-  attendanceActive: false,
-  priyaBond: 18,
-  carryCount: 0,
-  carryCap: 5,
-  chotuHired: false,
-  xeroxUnlocked: false,
-  codingUnlocked: false,
-  activePerks: [],
-  chaiShieldCharges: 0,
-  attendanceShieldSec: 0,
-  wardenWarningSec: 0,
-  wardenBanner: '',
-  climaxSecLeft: 0,
+const INITIAL_HUD: RpgHudSnapshot = {
+  mode: 'TITLE',
+  chapter: 0,
+  chapterTitle: 'Prologue · ₹100 Ki Raat',
+  day: 1,
+  mapId: 'ROOM_304',
+  mapName: 'Room 304',
+  questStep: 0,
+  questText: '',
+  feeFund: 100,
+  feeGoal: 48000,
+  attendance: 82,
+  priyaBond: 20,
+  chotuTrust: 40,
+  cluesCount: 0,
+  items: { cutting_chai: 2, hot_samosa: 1, papas_blessing: 0 },
+  flags: {
+    fixedPriyaFree: false,
+    teamedWithPriya: false,
+    savedBunty: false,
+    lateNightLabRomance: false,
+    shuklaRespect: false,
+    honestViva: false,
+    cluesFound: [],
+    forgaveChotu: false,
+    toldPapaTruth: false,
+    priyaCofounder: false,
+    redeemedKabir: false,
+    kettleConfiscated: false,
+    kettleReturned: false,
+  },
+  choiceHistory: [],
+  activeDialogue: null,
+  activeShowdown: null,
+  activeHustle: null,
+  endingId: null,
+  endingVerdict: null,
+  endingSource: 'fallback',
   muted: false,
   voiceEnabled: true,
-  aiLiveCount: 0,
-  ordersServed: 0,
-  raidsDodged: 0,
-  pendingCrossroad: null,
-  choiceHistory: [],
-  endingSummary: null,
   toast: null,
+  interactPrompt: null,
+  aiNote: null,
 };
 
 export function App() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const engineRef = useRef<GameEngine | null>(null);
+  const engineRef = useRef<RpgEngine | null>(null);
   const prefetcherRef = useRef<StoryPrefetcher>(new StoryPrefetcher());
 
-  const [hud, setHud] = useState<HudSnapshot>(INITIAL_HUD);
+  const [hud, setHud] = useState<RpgHudSnapshot>(INITIAL_HUD);
   const [flowchartOpen, setFlowchartOpen] = useState(false);
-  const [endingResult, setEndingResult] = useState<{ verdict: EndingVerdict; source: 'gemini' | 'fallback' } | null>(null);
-  const lastEndingKeyRef = useRef<string | null>(null);
 
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
-
-    const engine = new GameEngine(canvas, prefetcherRef.current, (snap) => {
-      setHud(snap);
-    });
+    const engine = new RpgEngine(canvas, prefetcherRef.current, (snap) => setHud(snap));
     engineRef.current = engine;
     engine.start();
 
@@ -69,7 +76,6 @@ export function App() {
       if (rect) engine.resize(rect.width, rect.height);
     });
     ro.observe(canvas);
-
     return () => {
       ro.disconnect();
       engine.stop();
@@ -77,110 +83,121 @@ export function App() {
     };
   }, []);
 
-  // Synchronously consume prefetched Dad's WhatsApp verdict when Ending fires (0ms lag!)
-  useEffect(() => {
-    if (hud.phase === 'ENDING' && hud.endingSummary) {
-      const key = `${hud.endingSummary.endingId}:${hud.endingSummary.netWorth}:${hud.endingSummary.ordersServed}`;
-      if (lastEndingKeyRef.current !== key) {
-        lastEndingKeyRef.current = key;
-        const consumed = prefetcherRef.current.consumeEnding(hud.endingSummary.endingId);
-        setEndingResult(consumed);
-        audio.speak('DAD', consumed.verdict.dadMessage, 'high');
-      }
-    } else if (hud.phase !== 'ENDING') {
-      lastEndingKeyRef.current = null;
-      setEndingResult(null);
-    }
-  }, [hud.phase, hud.endingSummary]);
-
-  const handleStart = useCallback(() => {
-    setFlowchartOpen(false);
-    setEndingResult(null);
-    engineRef.current?.startNewRun();
-  }, []);
-
-  const handleChoose = useCallback((side: 'A' | 'B') => {
-    engineRef.current?.applyCrossroadChoice(side);
-  }, []);
-
-  const handleOpenFlowchart = useCallback(() => {
-    setFlowchartOpen(true);
-    if (hud.phase === 'PLAYING' || hud.phase === 'CLIMAX') {
-      engineRef.current?.setPaused(true);
-    }
-  }, [hud.phase]);
-
-  const handleCloseFlowchart = useCallback(() => {
-    setFlowchartOpen(false);
-    if ((hud.phase === 'PLAYING' || hud.phase === 'CLIMAX') && !hud.pendingCrossroad) {
-      engineRef.current?.setPaused(false);
-    }
-  }, [hud.phase, hud.pendingCrossroad]);
-
-  const handleToggleMute = useCallback(() => {
-    engineRef.current?.toggleMute();
-  }, []);
-
-  const handleToggleVoice = useCallback(() => {
-    engineRef.current?.toggleVoice();
-  }, []);
-
   const progress = useMemo(
     () => loadProgress(),
-    // Re-read whenever an ending finishes or flowchart opens
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [hud.phase, flowchartOpen]
+    [hud.mode, flowchartOpen]
   );
 
-  return (
-    <div className="relative h-screen w-screen overflow-hidden bg-[#261A12]">
-      {/* Fullscreen 60 FPS HTML5 Canvas */}
-      <canvas ref={canvasRef} className="block h-full w-full cursor-grab active:cursor-grabbing" />
+  const handleStartChapter = useCallback((id: string) => {
+    setFlowchartOpen(false);
+    engineRef.current?.startChapter(id);
+  }, []);
 
-      {/* Title Screen */}
-      {hud.phase === 'TITLE' && (
+  const handleChoose = useCallback((c: DialogueChoice) => engineRef.current?.pickDialogueChoice(c), []);
+  const handleFinishDialogue = useCallback(() => engineRef.current?.finishDialogue(), []);
+  const handleShowdownDone = useCallback((won: boolean, flag?: keyof StoryFlags) => engineRef.current?.completeShowdown(won, flag), []);
+  const handleConsumeItem = useCallback((item: InventoryItem) => engineRef.current?.consumeItem(item), []);
+  const handleHustleDone = useCallback((earned: number) => engineRef.current?.completeHustle(earned), []);
+  const handleDpad = useCallback((d: Direction | null) => engineRef.current?.setDpad(d), []);
+  const handleInteract = useCallback(() => engineRef.current?.tryInteract(), []);
+
+  return (
+    <div className="relative h-screen w-screen overflow-hidden bg-[#140F17]">
+      <canvas ref={canvasRef} className="block h-full w-full" />
+
+      {hud.mode === 'TITLE' && (
         <TitleOverlay
           unlockedCount={progress.unlockedEndings.length}
-          bestNetWorth={progress.bestNetWorth}
+          bestFeeFund={progress.bestFeeFund}
           muted={hud.muted}
-          onStart={handleStart}
-          onOpenFlowchart={handleOpenFlowchart}
-          onToggleMute={handleToggleMute}
+          onStartChapter={handleStartChapter}
+          onOpenFlowchart={() => setFlowchartOpen(true)}
+          onToggleMute={() => engineRef.current?.toggleMute()}
         />
       )}
 
-      {/* Minimal Live HUD */}
-      {(hud.phase === 'PLAYING' || hud.phase === 'CLIMAX') && (
-        <HudBar
+      {hud.mode !== 'TITLE' && hud.mode !== 'ENDING' && (
+        <RpgHud
           snap={hud}
-          onOpenFlowchart={handleOpenFlowchart}
-          onToggleMute={handleToggleMute}
-          onToggleVoice={handleToggleVoice}
+          onOpenFlowchart={() => setFlowchartOpen(true)}
+          onToggleMute={() => engineRef.current?.toggleMute()}
+          onToggleVoice={() => engineRef.current?.toggleVoice()}
+          onJumpChapter={handleStartChapter}
+          onDpad={handleDpad}
+          onInteract={handleInteract}
         />
       )}
 
-      {/* 0ms-Lag AI Crossroad Dilemma Card */}
-      {hud.pendingCrossroad && (
-        <DilemmaModal pending={hud.pendingCrossroad} onChoose={handleChoose} />
+      {hud.mode === 'DIALOGUE' && hud.activeDialogue && (
+        <DialogueBox seq={hud.activeDialogue} onFinish={handleFinishDialogue} onChoose={handleChoose} />
       )}
 
-      {/* Papa Ji WhatsApp Ending Card */}
-      {hud.phase === 'ENDING' && hud.endingSummary && endingResult && !flowchartOpen && (
+      {hud.mode === 'SHOWDOWN' && hud.activeShowdown && (
+        <ShowdownModal
+          def={hud.activeShowdown}
+          flags={hud.flags}
+          items={hud.items}
+          onConsumeItem={handleConsumeItem}
+          onFinish={handleShowdownDone}
+        />
+      )}
+
+      {hud.mode === 'HUSTLE' && hud.activeHustle && (
+        <HustleMiniModal
+          label={hud.activeHustle.label}
+          rewardScale={hud.activeHustle.rewardScale}
+          onComplete={handleHustleDone}
+        />
+      )}
+
+      {hud.mode === 'SHOP' && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4">
+          <div className="w-full max-w-sm rounded-3xl bg-[#FFFBF2] border-[4px] border-[#241711] shadow-toy p-5 text-center">
+            <h2 className="font-display text-xl font-bold text-[#241711]">Ramesh Kaka’s Canteen</h2>
+            <p className="text-xs font-bold text-[#6F4E37] mb-4">Stock up before Showdowns! (Fee Fund: ₹{hud.feeFund.toLocaleString('en-IN')})</p>
+            <div className="flex flex-col gap-2.5">
+              <button
+                onClick={() => engineRef.current?.buyItem('cutting_chai')}
+                className="rounded-xl bg-amber-100 hover:bg-amber-200 border-[2.5px] border-[#241711] py-2.5 px-4 font-display font-bold text-sm text-[#241711] cursor-pointer"
+              >
+                ☕ Cutting Chai (+35 Resolve) — ₹150 (Owned: {hud.items.cutting_chai})
+              </button>
+              <button
+                onClick={() => engineRef.current?.buyItem('hot_samosa')}
+                className="rounded-xl bg-orange-100 hover:bg-orange-200 border-[2.5px] border-[#241711] py-2.5 px-4 font-display font-bold text-sm text-[#241711] cursor-pointer"
+              >
+                🥟 Hot Samosa (+55 Resolve) — ₹300 (Owned: {hud.items.hot_samosa})
+              </button>
+              <button
+                onClick={() => engineRef.current?.closeShop()}
+                className="mt-2 rounded-xl bg-emerald-500 border-[2.5px] border-[#241711] py-2 font-display font-bold text-white cursor-pointer"
+              >
+                Done
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {hud.mode === 'ENDING' && hud.endingId && hud.endingVerdict && !flowchartOpen && (
         <EndingModal
-          summary={hud.endingSummary}
-          verdict={endingResult.verdict}
-          source={endingResult.source}
-          onOpenFlowchart={handleOpenFlowchart}
-          onPlayAgain={handleStart}
+          endingId={hud.endingId}
+          verdict={hud.endingVerdict}
+          source={hud.endingSource}
+          feeFund={hud.feeFund}
+          attendance={hud.attendance}
+          priyaBond={hud.priyaBond}
+          onOpenFlowchart={() => setFlowchartOpen(true)}
+          onPlayAgain={() => handleStartChapter('PRO')}
         />
       )}
 
-      {/* Interactive Story Flowchart ("YOUR TIMELINE") */}
       {flowchartOpen && (
         <FlowchartModal
           currentHistory={hud.choiceHistory}
-          currentEnding={hud.endingSummary?.endingId ?? null}
-          onClose={handleCloseFlowchart}
+          currentEnding={hud.endingId}
+          onClose={() => setFlowchartOpen(false)}
         />
       )}
     </div>
